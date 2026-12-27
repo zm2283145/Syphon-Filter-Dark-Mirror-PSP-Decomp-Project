@@ -9,7 +9,8 @@ Last updated 2026-12-27.
 | Decryption | done; SHA-1 `46d2fcd7f4ab520dd4a0de0511d6ec3a5f7e5cd4` |
 | Rebuild from assembly | identical to retail, whole file |
 | Functions found | 21,678 in 5,937,748 bytes; 19,521 are confirmed by a call or pointer, the rest are inferred |
-| Functions in C, linked and identical | 6 (332 bytes) |
+| Functions in C, linked and identical | 34 (12,060 bytes): 6 game, 12 zlib, 16 C library |
+| Near matches, not counted | 41 that differ only by the argument area (`config/frame_only.csv`) |
 | Compiler | SNC at `-O2`, an older build than the one we have. psp-gcc 3.3.3 for the network and SDK libraries |
 
 ## Commands
@@ -20,8 +21,11 @@ Run these inside WSL, from the repository folder. The first two print a clear su
 python3 tools/build.py              # split, assemble, compile C, link, compare SHA-1 (about 2 minutes)
 python3 tools/build.py --asm-only   # the same without SNC
 python3 tools/progress.py           # counts only C that compiles to the retail bytes
-python3 tools/probe.py --show all   # compiler tests against 27 retail functions
+python3 tools/frame_only.py         # checks the near matches; they are never counted
+python3 tools/probe.py              # compiler tests against 27 retail functions
+python3 tools/match_object.py F.c   # looks for the functions of a public library source in retail
 python3 tools/analyze.py            # regenerates config/functions.csv and text_runs.csv
+python3 tools/rtti.py --save        # regenerates config/classes.csv and virtuals.csv
 ```
 
 `JOBS` sets the number of parallel assembler processes (default 2).
@@ -50,21 +54,23 @@ a function in `matches.csv` only after `progress.py` accepts it, and keep the fi
 1. Try it in `probes/` or a scratch file with `tools/probe.py`. `frame` means that only the 16-byte argument area
    differs. That is not a match.
 2. Put the source in `src/`, add a row to `config/matches.csv`, run `progress.py`, then `build.py`.
-3. A function that uses a switch table also needs its table placed in `.rodata`. The build does not support that yet.
+3. If only the argument area differs, add the row to `config/frame_only.csv` and check it with `frame_only.py`.
+4. An object may bring strings or tables. `verify.py` finds where they belong and the build puts them there.
+   Switch tables made by SNC have not been tried in the full build yet (0x0027FA7C would be the first).
 
 ## Next steps
 
-1. Find the older SNC build (see the open decision). Until then, only leaf functions and functions whose calls take no
-   arguments can match.
-2. While waiting: match leaf functions, and match the GCC libraries with psp-gcc. zlib 1.2.1 (0x0043C364) is public
-   source and looks like GCC output.
-3. Move matched functions into one file per original source file, once enough neighbours match. The order of files in
+1. Decide how to handle the compiler (see below). It affects most of the game code.
+2. Match more library code with psp-gcc: the SCE-RT ranges in `config/regions.csv`, at `-O2` and `-O3`, `-G0`.
+3. Match more of the C library (0x004F18A8-0x00509E78). `strstr`, `strlwr` and `stricmp` were tried and are close.
+4. Write game functions with SNC `-O2`, into `matches.csv` or `frame_only.csv` as the tools decide.
+5. Move matched functions into one file per original source file, once enough neighbours match. The order of files in
    `.text` is known (docs/executable.md).
-4. Compare with Logan's Shadow. Shared engine functions may match there with SNC 1.2.7503.0 and then need only a
-   rebuild here.
 
 ## Known gaps
 
+- Each C file supplies one SNC function to the link, because SNC puts all code of a file in one section. The thousands
+  of 8 to 12 byte getters need a way to link a run of neighbouring functions from one file before they are worth doing.
 - 2,157 function boundaries are inferred from control flow. Handwritten assembly near 0x004579C0 is one doubtful spot.
 - 1,557 low-half relocations were paired by a fallback rule. The bytes are right, but a symbol shown there may be wrong.
 - `config/regions.csv` is broad. The 989snd area and the GCC library at 0x004A9C64 are not properly identified.
@@ -72,5 +78,7 @@ a function in `matches.csv` only after `progress.py` accepts it, and keep the fi
 
 ## Open decision for the project owner
 
-An SNC for PSP from about mid-2005 to January 2006 is needed. No public copy has been confirmed. One unchecked lead is
-`PSP/PSPother.zip` (44,083,091 bytes) in the archive.org item `sn_sys_consoles_2`; its contents have not been seen.
+The SNC build from 2005-2006 that made this game has not been found. A changed private copy of 1.2.7503.0 produced 31 of
+35 blind-test functions exactly, against none with the original (docs/compiler.md). Whether functions compiled that way
+may count as matches is the owner's decision. Until then they stay in `frame_only.csv`. One unchecked lead for the real
+build is `PSP/PSPother.zip` (44,083,091 bytes) in the archive.org item `sn_sys_consoles_2`.

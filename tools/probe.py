@@ -112,7 +112,7 @@ def run(target, src, flags, tag="probe", gcc=None):
         if m:
             a = int(m.group(1), 16)
             diff = target.compare(a, words, rel)
-            alt = target.compare(a, add_argument_area(words), rel) if diff else None
+            alt = (diff if "SNC_EXE" in os.environ else target.compare(a, add_argument_area(words), rel)) if diff else None
             result[a] = (diff, words, alt)
     return result, out
 

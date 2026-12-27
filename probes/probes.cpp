@@ -109,11 +109,11 @@ void p_00140690(char *s) {
     if (v != -1 && v != 10) { AT(int, s, 0xC) = 10; AT(float, s, 0x64) = 0.0f; }
 }
 
-float func_003E5624(void);
-bool p_003E5654(float *a) { bool r = false; if (func_003E5624() < (a[0] - a[1]) * 0.5f) r = true; return r; }
+float func_003E5624(float *);
+bool p_003E5654(float *a) { bool r = false; if (func_003E5624(a) < (a[0] - a[1]) * 0.5f) r = true; return r; }
 
-int func_004C017C(void);
-int p_004C0154(void) { return func_004C017C() / 1000; }
+int func_004C017C(int *);
+int p_004C0154(int *a) { return func_004C017C(a) / 1000; }
 
 extern int D_0069CE7C;
 extern float D_0067F5B0;

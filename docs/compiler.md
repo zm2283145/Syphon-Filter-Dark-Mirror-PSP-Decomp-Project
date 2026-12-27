@@ -9,9 +9,11 @@ Every byte claim here comes from `tools/probe.py` or `tools/find_probe.py`.
 |---|---|---|---|
 | DM game code | SN Systems SNC, **a build older than 1.2.7503.0** | `-O2`, without `-g` | Family proven by byte matches. Older build: strong evidence, explained below |
 | LS and CO game code | SN Systems SNC with the same stack layout as 1.2.7503.0 | `-O2`; use of `-g` not settled | Family proven. Exact build not proven |
-| Network libraries and Sony SDK code in DM | Sony psp-gcc 3.3.3 (Allegrex) | mix of `-O2` and `-O3`, `-G0` | Family proven. 1.3.1 and 1.7.1 score the same |
+| Network libraries and Sony SDK code in DM | Sony psp-gcc 3.3.3 (Allegrex) | mix of `-O2` and `-O3`, `-G0` | Proven by zlib. 1.3.1 and 1.7.1 score the same |
 
-So 1.2.7503.0 is **close but wrong** for Dark Mirror, and is a usable starting point for the other two.
+So 1.2.7503.0 is **close but wrong** for Dark Mirror, and is a usable starting point for the other two. In a blind
+test on 35 DM functions, 29 differed from it only in the stack area described below. When a private study copy of the
+compiler was changed to reserve that area, 31 of the 35 matched exactly.
 
 ## The compiler is SNC
 
@@ -55,6 +57,8 @@ sw    ra,0x14(sp)            sw    ra,0x4(sp)
 
 - 10 further probes, of 27, are identical once those 16 bytes are added. No other difference remains in them.
   `tools/probe.py` reports these as `frame`, never as a match.
+- `probes/holdout.cpp` is a second set of 35 functions that all make calls. 26 were drawn at random and all were written
+  without adjusting them to the result. 29 of the 35 differ only by the same 16 bytes, on the first attempt.
 - The seven exact matches are leaf functions or only make calls without arguments, so they have no such area in either build.
 - About 170 accepted settings of the `-X` controls, including `call`, `chip` and `mips` values, do not bring the area back.
 - The lowest saved-register slot is at 16 or above in 94% of DM functions that make calls. In LS it is below 16 in 76%, and in CO 74%.
@@ -65,13 +69,45 @@ The change therefore came after DM (a build time of 11 January 2006 is stored in
 library) and before LS (released in 2007).
 The remaining 10 probes differ in ways that look like wrong source guesses; that has not been shown for each one.
 
+### The rule
+
+The older compiler reserves 4 bytes for every argument word, including those passed in registers, and rounds the total
+up to 16. One to four words give 16 bytes. Calls with five or six give 32 (for example 0x002382C8 and 0x002FD6D4). A
+call without arguments gives nothing. The rule is useful when guessing sources: 0x004C0154 reserves the area for a
+call that looks empty, which shows that the call passes `a0` on.
+
+### Study: can this compiler be made to do it?
+
+Yes. This was a feasibility test on a copy in `local/`. Neither the copy nor the change is in this repository, and no
+function is credited because of it. Two decisions in the compiler are involved:
+
+1. The front end sizes the outgoing argument area from stack arguments only. The study copy also counts the arguments
+   passed in registers.
+2. The back end resets the frame to empty when no local variable is left in it. That also drops the argument area. The
+   study copy skips that reset.
+
+Nothing else was changed: no output was edited, and instruction selection, register allocation and scheduling are untouched.
+
+| Set | 1.2.7503.0 | Study copy | Got worse |
+|---|---|---|---|
+| `holdout.cpp`, 35 functions not used to develop the change | 0 exact, 29 frame-only | 31 exact | none |
+| `probes.cpp`, 27 functions | 7 exact, 10 frame-only | 17 exact | none |
+| SNC functions credited in `matches.csv` | 22 of 22 | 22 of 22 | none |
+| `frame_only.csv` as it stood then, 10 functions | 0 of 10 | 10 of 10 | none |
+
+The 14 functions that still differ also differ with the original compiler, in ways that look like wrong source guesses.
+That has not been shown for each one. Skipping the frame reset could also keep space for local variables that the older
+compiler removed; no tested function showed that. All tested functions are at most 0x6C bytes, so larger ones are
+untested. The real older build may differ in other ways that this test did not reach.
+
 ## Flags
 
-- `-O2` and `-O3` gave identical results on all 27 probes, so the choice between them is open. Use `-O2`.
+- `-O2` and `-O3` gave identical results on the 27 functions in `probes.cpp`, so the choice between them is open. Use `-O2`.
 - `-g` lowers the DM score from 7 to 2. With `-g` the compiler shares one return, and does not use
   branch-likely or mix register saves with other work. DM does all three. DM was not built with `-g`.
 - `-Xretpts=1` loses the DM functions with several returns. `-Xsched`, `-Xmopt`, `-Xreg`, `-Xunroll` and
   `-Xconstp` should stay at their `-O2` defaults.
+- `-Xreg=2`, which Combat Ops needs for some functions, changes nothing in either DM probe set.
 - LS 0x00228A24 (28 bytes) matches with `-O2 -g` or `-O2 -Xretpts=1`, but LS 0x0012D3EC (probe 0x0015EC00) and
   0x00156034 (probe 0x0018D97C) match with plain `-O2` and not with `-g`. LS may mix settings per library.
 - Some SNC code near the end of DM's `.text` (for example 0x005A8058) keeps every variable on the stack. That is `-O0` code.
@@ -82,7 +118,11 @@ DM code that copies registers with `addu` sits mainly at 0x0044A630-0x00484F98 (
 0x004A9C64-0x004B5C74, 0x004E2844-0x004F18A8 and 0x00507A94-0x00509E5C, with smaller islands at
 0x0006BD0C, 0x002C84AC (module startup), 0x003F37A8 and 0x0043C364. psp-gcc 3.3.3 matches 0x0047FA18 (`-O2 -G0`),
 and 0x004AEEF0 and 0x004B3324 (`-O3 -G0`). The PSP SDK 1.3.1 and 1.7.1 builds give the same scores.
-Which library each range belongs to has not been worked out.
+
+The strongest proof is zlib. All twelve zlib functions in the game, 10,604 bytes at 0x0043C364-0x0043ECD0, compile from
+the public zlib 1.2.1 source at `-O3 -G0` to the retail bytes, with their strings and tables. `inflate` alone is 5,636
+bytes. The compiler must be called the way Sony's driver calls it (`-march=allegrex -mtune=allegrex -mno-ulsw`), which
+`tools/snc.py` does. `config/regions.csv` says what is known about the other ranges.
 
 ## How to repeat this
 
@@ -90,7 +130,9 @@ Put the compilers in `local/compilers/` (ignored by git), then inside WSL:
 
 ```
 python3 tools/probe.py -- -O2
-python3 tools/probe.py --show all -- -O2
+python3 tools/probe.py --file probes/holdout.cpp -- -O2
+python3 tools/probe.py --show 0014F8F0 -- -O2
+python3 tools/frame_only.py
 python3 tools/probe.py --gcc 1.3.1 --file probes/probes_gcc.c -- -O3 -G0
 python3 tools/find_probe.py /path/to/other/game.elf -- -O2
 ```

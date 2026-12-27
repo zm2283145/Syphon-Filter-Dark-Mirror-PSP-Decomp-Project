@@ -16,8 +16,8 @@ ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 
 ## Status
 
-The whole executable is split into assembly and rebuilds byte for byte. Six functions (332 bytes of 5.9 MB of code)
-are written in C and linked into that build. The compiler is SN Systems SNC, but the exact 2005-2006 build used for
+The whole executable is split into assembly and rebuilds byte for byte. 34 functions (12,060 bytes of 5.9 MB of code)
+are compiled from C and linked into that build: 6 from the game, zlib, and part of the C library. The compiler is SN Systems SNC, but the exact 2005-2006 build used for
 this game has not been found; see [docs/compiler.md](docs/compiler.md).
 
 ## Build
@@ -30,8 +30,8 @@ python3 tools/build.py --asm-only
 ```
 
 This decrypts `EBOOT.BIN` from the image, splits it, rebuilds it, and compares the SHA-1 with the original.
-Leave out `--asm-only` to link the C functions as well. That needs SNC in `local/compilers/pspsnc_1.2.7503.0/`
-and a system that can run Windows programs, such as WSL.
+Leave out `--asm-only` to link the C functions as well. That needs SNC in `local/compilers/pspsnc_1.2.7503.0/`,
+psp-gcc in `local/compilers/psp-gcc-1.3.1/`, and WSL, which can run both.
 
 - `python3 tools/progress.py` counts C functions that compile to the retail bytes.
 - [docs/executable.md](docs/executable.md) describes the ELF, relocations and source file order.

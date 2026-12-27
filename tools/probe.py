@@ -10,6 +10,7 @@ same place with the same type, and every relocated address resolves to the same 
 """
 import argparse
 import csv
+import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -18,8 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "local/py")]
 from pspelf import Elf, R_26, R_HI16, R_LO16, text_targets  # noqa: E402
-from snc import TMP, compile_file, compile_gcc, functions  # noqa: E402
+from snc import SNC, TMP, compile_file, compile_gcc, functions  # noqa: E402
 
+# SNC_EXE selects another SNC folder, for compiler studies.
+EXE = Path(os.environ["SNC_EXE"]) if "SNC_EXE" in os.environ else SNC
 MASK = {R_26: 0xFC000000, R_HI16: 0xFFFF0000, R_LO16: 0xFFFF0000}
 SYMBOL = re.compile(r"(?:func|D|p|L)_([0-9A-Fa-f]{8})")
 
@@ -59,7 +62,7 @@ class Target:
             return ["no retail function starts here"]
         want = self.words[addr >> 2:(addr + size) >> 2]
         words = list(words)
-        while len(words) > len(want) and words[-1] == 0:
+        while len(words) > len(want) and words[-1] in (0, 0x1000FFFF):
             words.pop()  # alignment after the function
         diff = []
         if len(words) != len(want):
@@ -98,7 +101,7 @@ class Target:
 
 def run(target, src, flags, tag="probe", gcc=None):
     obj = TMP / f"{tag}.o"
-    ok, out = compile_gcc(src, obj, gcc, flags) if gcc else compile_file(src, obj, flags)
+    ok, out = compile_gcc(src, obj, gcc, flags) if gcc else compile_file(src, obj, flags, exe=EXE)
     if not ok:
         return None, out
     fns = functions(obj)

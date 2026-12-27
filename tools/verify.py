@@ -61,8 +61,11 @@ def symbol_address(name, names):
     return None
 
 
-def verify_object(target, path, rows, names):
+def verify_object(target, path, rows, names, adjust=None):
     """Check the functions of one object. rows: {address: function name}.
+
+    adjust, if given, changes the compiled words first. Only frame_only.py uses it, and
+    what passes that way is not a match.
 
     Returns (problems, data): {address: [text]} for functions that fail, and
     [(section name, retail address, size)] for the data the object supplies.
@@ -95,6 +98,8 @@ def verify_object(target, path, rows, names):
         shn, start, end = f
         sec = obj.sections[shn]
         words = list(struct.unpack_from(f"<{(end - start) // 4}I", sec["data"], start))
+        if adjust:
+            words = adjust(words)
         want = target.words[addr >> 2:(addr + size) >> 2]
         if len(words) < len(want) or any(words[len(want):]):
             note(f"size {len(words) * 4:#x}, retail {size:#x}")

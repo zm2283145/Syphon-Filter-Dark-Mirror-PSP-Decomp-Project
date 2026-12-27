@@ -284,3 +284,18 @@ address,name,evidence
 0x004FF18C,memset,behaviour: fills n bytes and returns the pointer
 0x004FDE64,malloc,called by zlib's zcalloc
 0x004FDE88,free,called by zlib's zcfree
+0x004FEE04,srand,standard C behaviour of the matched code
+0x004FEE14,rand,standard C behaviour of the matched code
+0x004FF028,memchr,standard C behaviour of the matched code
+0x004FF06C,memcmp,standard C behaviour of the matched code
+0x004FF0F8,memmove,standard C behaviour of the matched code
+0x004FF278,strcat,standard C behaviour of the matched code
+0x004FF2D4,strchr,standard C behaviour of the matched code
+0x004FF30C,strcmp,standard C behaviour of the matched code
+0x004FF340,strcpy,standard C behaviour of the matched code
+0x004FF384,strlen,standard C behaviour of the matched code
+0x004FF4F4,strncat,standard C behaviour of the matched code
+0x004FF54C,strncmp,standard C behaviour of the matched code
+0x004FF5B0,strncpy,standard C behaviour of the matched code
+0x004FF610,strrchr,standard C behaviour of the matched code
+0x004FF64C,strstr,standard C behaviour of the matched code

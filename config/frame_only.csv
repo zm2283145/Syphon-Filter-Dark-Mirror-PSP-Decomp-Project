@@ -1,0 +1,11 @@
+address,name,source,compiler,flags
+0x00000088,func_00000088,src/functions/func_00000088.cpp,snc,-O2
+0x000000C0,func_000000C0,src/functions/func_000000C0.cpp,snc,-O2
+0x000C2F04,func_000C2F04,src/functions/func_000C2F04.cpp,snc,-O2
+0x0014F8F0,func_0014F8F0,src/functions/func_0014F8F0.cpp,snc,-O2
+0x00191CE8,func_00191CE8,src/functions/func_00191CE8.cpp,snc,-O2
+0x0037931C,func_0037931C,src/functions/func_0037931C.cpp,snc,-O2
+0x00398FD0,func_00398FD0,src/functions/func_00398FD0.cpp,snc,-O2
+0x004C1D48,func_004C1D48,src/functions/func_004C1D48.cpp,snc,-O2
+0x004FDE64,malloc,src/libc/malloc.c,snc,-O2
+0x004FDE88,free,src/libc/free.c,snc,-O2

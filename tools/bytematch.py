@@ -9,18 +9,32 @@ No game files or compiler are needed, so GitHub Actions can run this. It does no
 the matches: the project's own match check does, on a machine that has the game.
 
 Only code is counted. Data is left out because it is not tracked yet. Matched functions
-are linked into the full rebuild, but units here are address blocks, not original source
-files, so none is marked "complete".
+are linked into the full rebuild, but no original source file is finished, so none is
+marked "complete".
+
+Units follow the original source files where the game reveals them (docs/report-units.md).
 Unmatched functions are always reported as 0%.
 """
 import argparse
+import bisect
 import csv
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BLOCK = 0x10000
+CATEGORIES = {
+    # Who made the code. Every classified function is in one of these.
+    'game': 'Game code (SFGame)', 'engine': 'Engine (CosmosLib)', 'lobby': 'Online lobby (SFOLobby)',
+    'middleware': 'Middleware and libraries', 'havok': 'Havok physics', 'online_libs': 'Online service libraries',
+    'sound_lib': '989snd', 'system_libs': 'Network, SDK and runtime libraries',
+    # What it does. Every classified function outside the system libraries is in one of these.
+    'actors': 'Characters and AI', 'weapons': 'Weapons and gadgets', 'mission': 'Missions, scripts and cinematics',
+    'world': 'World objects', 'camera': 'Camera', 'animation': 'Animation', 'graphics': 'Rendering and effects',
+    'physics': 'Physics and collision', 'ui': 'Menus and HUD', 'online_play': 'Online and network play',
+    'audio': 'Sound and music', 'movie': 'Movies', 'input': 'Input', 'resources': 'Resources and saves',
+    'system': 'System and memory', 'unclassified': 'Unclassified',
+}
 
 
 def rows(path):
@@ -62,36 +76,47 @@ def report(cfg, version):
         matched.add(addr)
         names[addr] = r.get('name') or names[addr]
 
-    regions = [(int(r['start'], 16), int(r['end'], 16), r['kind']) for r in rows(cfg.get('regions', '-'))]
-
-    def kind(addr):
-        return next((k for lo, hi, k in regions if lo <= addr < hi), None)
-
-    groups = {}
+    ranges = [(int(r['start'], 16), int(r['end'], 16), r['unit'], r['categories'].split(','))
+              for r in rows(cfg['units'])]
+    starts = [r[0] for r in ranges]
+    groups, tags = {}, {}
     for addr in sorted(functions):
-        groups.setdefault((kind(addr), addr // BLOCK * BLOCK), []).append(addr)
+        i = bisect.bisect_right(starts, addr) - 1
+        if i >= 0 and addr < ranges[i][1]:
+            unit, tag = ranges[i][2:]
+        else:
+            unit, tag = 'Unknown/unlisted', ['unclassified']
+        groups.setdefault(unit, []).append(addr)
+        # A unit is in every category that covers any of its functions' ranges.
+        weight = tags.setdefault(unit, {}).setdefault(tuple(tag), 0)
+        tags[unit][tuple(tag)] = weight + functions[addr]
     units, members = [], {}
-    for (k, base), addrs in groups.items():
+    for unit in sorted(groups, key=str.lower):
+        addrs = groups[unit]
         fns = {a: functions[a] for a in addrs}
-        done = matched & fns.keys()
-        m = measures(fns, done)
-        label = f'{k}/{base:08X}' if k else f'text/{base:08X}'
+        m = measures(fns, matched & fns.keys())
+        # Ranges of one unit can differ in category; the larger part decides.
+        cats = list(max(tags[unit], key=tags[unit].get))
         units.append({
-            'name': label, 'measures': m,
+            'name': unit, 'measures': m,
             'sections': [{'name': '.text', 'size': m['total_code'],
                           'fuzzy_match_percent': m['fuzzy_match_percent'], 'metadata': {}}],
             'functions': [{'name': names[a], 'size': str(s),
                            'fuzzy_match_percent': 100.0 if a in matched else 0.0,
-                           'metadata': {'virtual_address': str(a)}, 'address': str(a - base)}
+                           'metadata': {'virtual_address': str(a)}, 'address': str(a - addrs[0])}
                           for a, s in fns.items()],
-            'metadata': {'complete': False, 'progress_categories': [k] if k else []}})
-        if k:
-            members.setdefault(k, []).append(fns)
+            'metadata': {'complete': False, 'progress_categories': cats}})
+        for c in cats:
+            members.setdefault(c, []).append(fns)
+    unknown = set(members) - set(CATEGORIES)
+    if unknown:
+        sys.exit(f'{version}: no display name for {sorted(unknown)}')
     categories = []
-    for k, parts in members.items():
-        fns = {a: s for p in parts for a, s in p.items()}
-        categories.append({'id': k, 'name': cfg.get('categories', {}).get(k, k.capitalize()),
-                           'measures': measures(fns, matched & fns.keys(), len(parts))})
+    for k in CATEGORIES:
+        if k in members:
+            fns = {a: s for p in members[k] for a, s in p.items()}
+            categories.append({'id': k, 'name': CATEGORIES[k],
+                               'measures': measures(fns, matched & fns.keys(), len(members[k]))})
     result = {'measures': measures(functions, matched, len(units)), 'units': units,
               'version': 2, 'categories': categories}
     for field in ('total_code', 'matched_code', 'total_functions', 'matched_functions'):

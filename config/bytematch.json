@@ -1,9 +1,3 @@
 {
-  "UCUS98641": {
-    "title": "US",
-    "functions": "config/functions.csv",
-    "matched": "config/matches.csv",
-    "regions": "config/regions.csv",
-    "categories": {"game": "Game code", "engine": "Engine (CosmosLib)", "library": "Libraries", "mixed": "Inline and template functions"}
-  }
+  "UCUS98641": {"title": "US", "functions": "config/functions.csv", "matched": "config/matches.csv", "units": "config/report_units.tsv"}
 }

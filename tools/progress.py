@@ -14,22 +14,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from probe import Target  # noqa: E402
-from snc import TMP, compile_row, functions  # noqa: E402
+from snc import TMP, compile_row  # noqa: E402
 from split import load_matches  # noqa: E402
+from verify import by_source, known_names, verify_object  # noqa: E402
 
 
 def verify(target, matches):
-    good = set()
-    for addr, r in sorted(matches.items()):
-        obj = TMP / "progress.o"
-        ok, out = compile_row(r, obj)
-        fn = functions(obj).get(r["name"]) if ok else None
-        diff = target.compare(addr, *fn) if fn else ["did not compile" if not ok else "function missing"]
-        if diff:
-            print(f"NOT COUNTED {r['name']}: {'; '.join(diff[:3])}")
+    good, names = set(), known_names()
+    obj = TMP / "progress.o"
+    for (source, compiler, flags), rows in by_source(matches).items():
+        ok, out = compile_row(dict(source=source, compiler=compiler, flags=flags), obj)
+        if ok:
+            problems, _ = verify_object(target, obj, rows, names)
         else:
-            good.add(addr)
-    (TMP / "progress.o").unlink(missing_ok=True)
+            problems = {a: [f"did not compile: {out.strip()[:200]}"] for a in rows}
+        for a, p in problems.items():
+            print(f"NOT COUNTED {rows[a]}: {'; '.join(p[:3])}")
+        good |= rows.keys() - problems.keys()
+    obj.unlink(missing_ok=True)
     return good
 
 

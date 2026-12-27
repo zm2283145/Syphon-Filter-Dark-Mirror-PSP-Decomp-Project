@@ -268,3 +268,19 @@ address,name,evidence
 0x005AB89C,sceUmdRegisterUMDCallBack,sceUmdUser import 0xAEE7404D
 0x005AB8A4,sceUmdActivate,sceUmdUser import 0xC6183D47
 0x005AB8AC,sceUmdDeactivate,sceUmdUser import 0xE83742BA
+0x0043C364,inflateInit2_,zlib 1.2.1 inflate.c compiles to these bytes
+0x0043C4C8,inflate,zlib 1.2.1 inflate.c compiles to these bytes
+0x0043DACC,inflateInit_,zlib 1.2.1 inflate.c compiles to these bytes
+0x0043DAF0,inflateEnd,zlib 1.2.1 inflate.c compiles to these bytes
+0x0043DB60,updatewindow,zlib 1.2.1 inflate.c compiles to these bytes
+0x0043DCB8,inflate_table,zlib 1.2.1 inftrees.c compiles to these bytes
+0x0043E1D4,inflate_fast,zlib 1.2.1 inffast.c compiles to these bytes
+0x0043E6F0,adler32,zlib 1.2.1 adler32.c compiles to these bytes
+0x0043E874,crc32,zlib 1.2.1 crc32.c compiles to these bytes
+0x0043E8A0,crc32_little,zlib 1.2.1 crc32.c compiles to these bytes
+0x0043EC94,zcalloc,zlib 1.2.1 zutil.c compiles to these bytes
+0x0043ECB4,zcfree,zlib 1.2.1 zutil.c compiles to these bytes
+0x004FF0B8,memcpy,called by zlib's inflate and updatewindow
+0x004FF18C,memset,behaviour: fills n bytes and returns the pointer
+0x004FDE64,malloc,called by zlib's zcalloc
+0x004FDE88,free,called by zlib's zcfree

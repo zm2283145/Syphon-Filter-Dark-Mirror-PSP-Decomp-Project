@@ -47,11 +47,24 @@ def hits(target, code, rel, lo, hi):
     return found, best
 
 
+def show(target, addr, code):
+    import rabbitizer
+    text = lambda w: rabbitizer.Instruction(w, 0, rabbitizer.InstrCategory.R4000ALLEGREX).disassemble()  # noqa: E731
+    want = target.words[addr >> 2:(addr + target.sizes[addr]) >> 2]
+    print(f"--- retail {addr:08X}")
+    for i in range(max(len(want), len(code))):
+        left = text(want[i]) if i < len(want) else ""
+        right = text(code[i]) if i < len(code) else ""
+        print(f"  {i * 4:4x} {left:40} {'|' if left != right else ' '} {right}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source")
     ap.add_argument("--compiler", default="psp-gcc-1.3.1")
     ap.add_argument("--range", nargs=2, default=["0", "0x5AB05C"])
+    ap.add_argument("--show", action="append", default=[], metavar="NAME=ADDRESS",
+                    help="print a function next to the retail one")
     ap.add_argument("--quiet", action="store_true", help="only print the number of functions found")
     cut = sys.argv.index("--") if "--" in sys.argv else len(sys.argv)
     a = ap.parse_args(sys.argv[1:cut])
@@ -68,6 +81,9 @@ def main():
         if not a.quiet:
             near = f"closest {best[1]:08X} {best[0]:.0%}" if best[1] is not None else ""
             print(f"{name:28} {len(code) * 4:#6x} {' '.join(f'{f:08X}' for f in found[:5]) or near}")
+    for pair in a.show:
+        name, addr = pair.split("=")
+        show(target, int(addr, 16), fns[name][0])
     print(f"{n} of {len(fns)} functions found: {Path(a.source).name} {a.compiler} {' '.join(flags)}")
 
 

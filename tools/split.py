@@ -122,36 +122,53 @@ def split_text(elf, names, starts, targets, labels, out, matches):
     return files
 
 
-def split_data(elf, sec, names, labels, out, index):
+def split_data(elf, sec, names, labels, out, index, supplied):
+    """Write a data section, cut around the parts that C objects supply.
+
+    Returns the linker script lines that put the section back together.
+    """
     lo, hi = sec["addr"], sec["addr"] + sec["size"]
     marks = sorted(a for a in labels if lo <= a < hi)
     empty = sec["type"] == SHT_NOBITS
-    lines = [HEADER, f'.section .sec{index:02d}, "{"aw" if sec["flags"] & 1 else "a"}", '
-             f'{"@nobits" if empty else "@progbits"}\n']
+    head = (f'{HEADER}.section .sec{index:02d}, "{"aw" if sec["flags"] & 1 else "a"}", '
+            f'{"@nobits" if empty else "@progbits"}\n')
     if empty:
-        pos = lo
-        for a in marks:
-            if a > pos:
-                lines.append(f"    .space 0x{a - pos:X}\n")
-            lines.append(f".globl {names[a]}\n{names[a]}:\n")
-            pos = a
-        lines.append(f"    .space 0x{hi - pos:X}\n")
+        points = sorted({lo, hi} | set(marks))
     else:
-        body, rel, markset = elf.bytes_of(sec["name"]), data_targets(elf, sec["name"]), set(marks)
-        points = sorted({lo, hi} | markset | set(rel) | {r + 4 for r in rel})
-        for a, b in zip(points, points[1:]):
+        body, rel = elf.bytes_of(sec["name"]), data_targets(elf, sec["name"])
+        points = sorted({lo, hi} | set(marks) | set(rel) | {r + 4 for r in rel})
+    markset = set(marks)
+
+    def piece(start, end):
+        lines = [head]
+        inside = sorted({start, end} | set(points[bisect.bisect(points, start):bisect.bisect_left(points, end)]))
+        for a, b in zip(inside, inside[1:]):
             if a in markset:
                 lines.append(f".globl {names[a]}\n{names[a]}:\n")
-            if a in rel:
+            if empty:
+                lines.append(f"    .space 0x{b - a:X}\n")
+            elif a in rel:
                 assert b == a + 4, f"label inside a pointer at {a:#x}"
                 lines.append(f"    .word {names[rel[a]]}\n")
-                continue
-            chunk = body[a - lo:b - lo]
-            for k in range(0, len(chunk), 16):
-                lines.append("    .byte " + ",".join(f"0x{c:02X}" for c in chunk[k:k + 16]) + "\n")
-    path = out / f"data/{index:02d}{sec['name']}.s"
-    write(path, "".join(lines))
-    return path
+            else:
+                chunk = body[a - lo:b - lo]
+                for k in range(0, len(chunk), 16):
+                    lines.append("    .byte " + ",".join(f"0x{c:02X}" for c in chunk[k:k + 16]) + "\n")
+        path = out / f"data/{index:02d}{sec['name']}.{start:08X}.s"
+        write(path, "".join(lines))
+        return path
+
+    paths, script, pos = [], [], lo
+    for at, size, name, obj in [d for d in supplied if lo <= d[0] < hi] + [[hi, 0, None, None]]:
+        if at > pos:
+            paths.append(piece(pos, at))
+            rel_path = paths[-1].relative_to(ROOT / "local/asm").with_suffix(".o").as_posix()
+            script.append(f'    "{rel_path}"(.sec{index:02d})\n')
+        if name:
+            script += [f"    {names[m]} = . + 0x{m - at:X};\n" for m in marks if at <= m < at + size]
+            script.append(f'    "{obj}"({name})\n')
+        pos = at + size
+    return paths, script
 
 
 def main():
@@ -178,7 +195,9 @@ def main():
     labels -= set(outside)
 
     files = split_text(elf, names, starts, targets, labels, out, matches)
-    data_files = [split_data(elf, s, names, labels, out, i) for i, s in data_secs]
+    supplied = json.loads((ROOT / "local/c_data.json").read_text()) if use_c else []
+    pieces = [split_data(elf, s, names, labels, out, i, supplied) for i, s in data_secs]
+    data_files = [p for paths, _ in pieces for p in paths]
     wanted = {str(p) for p in files + data_files}
     for old in out.rglob("*.s"):
         if str(old) not in wanted:
@@ -191,11 +210,12 @@ def main():
     for p in files:
         row = matches.get(int(p.stem, 16)) if use_c else None
         name = str(Path(row["source"]).with_suffix(".o")) if row else obj(p)
-        ld.append(f"    \"{name}\"(.text)\n")
+        code = f".text.{row['name']}" if row and row["compiler"] != "snc" else ".text"
+        ld.append(f"    \"{name}\"({code})\n")
     ld.append("  }\n")
-    for (i, s), p in zip(data_secs, data_files):
+    for (i, s), (_, script) in zip(data_secs, pieces):
         base = max(b for b in elf.seg_base if b <= s["addr"])
-        ld.append(f"  .sec{i:02d} 0x{s['addr'] - base:X} : SUBALIGN(1) {{ \"{obj(p)}\"(.sec{i:02d}) }}\n")
+        ld += [f"  .sec{i:02d} 0x{s['addr'] - base:X} : SUBALIGN(1)\n  {{\n", *script, "  }\n"]
     ld.append("  /DISCARD/ : { *(*) }\n}\n")
     ld += [f"{names[a]} = 0x{a:X};\n" for a in sorted(outside)]
     write(ROOT / "local/link.ld", "".join(ld))

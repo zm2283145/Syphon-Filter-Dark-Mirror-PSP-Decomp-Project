@@ -5,3 +5,15 @@ address,name,source,compiler,flags
 0x0015EC00,func_0015EC00,src/functions/func_0015EC00.cpp,snc,-O2
 0x0018D97C,func_0018D97C,src/functions/func_0018D97C.cpp,snc,-O2
 0x00283660,func_00283660,src/functions/func_00283660.cpp,snc,-O2
+0x0043C364,inflateInit2_,src/zlib/inflate.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043C4C8,inflate,src/zlib/inflate.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043DACC,inflateInit_,src/zlib/inflate.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043DAF0,inflateEnd,src/zlib/inflate.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043DB60,updatewindow,src/zlib/inflate.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043DCB8,inflate_table,src/zlib/inftrees.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043E1D4,inflate_fast,src/zlib/inffast.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043E6F0,adler32,src/zlib/adler32.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043E874,crc32,src/zlib/crc32.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043E8A0,crc32_little,src/zlib/crc32.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043EC94,zcalloc,src/zlib/zutil.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x0043ECB4,zcfree,src/zlib/zutil.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections

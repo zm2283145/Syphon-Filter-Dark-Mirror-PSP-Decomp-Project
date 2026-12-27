@@ -61,15 +61,24 @@ def assemble():
 
 
 def compile_c():
-    import split
-    rows = {r["source"]: r for r in split.load_matches().values()}
-    for r in rows.values():
-        obj = (LOCAL / "obj" / r["source"]).with_suffix(".o")
+    """Compile every C file, check it, and record which data its object supplies."""
+    from probe import Target
+    from split import load_matches
+    from verify import by_source, known_names, verify_object
+    target, names, data = Target(), known_names(), []
+    groups = by_source(load_matches())
+    for (source, compiler, flags), rows in groups.items():
+        obj = (LOCAL / "obj" / source).with_suffix(".o")
         obj.parent.mkdir(parents=True, exist_ok=True)
-        ok, out = compile_row(r, obj)
+        ok, out = compile_row(dict(source=source, compiler=compiler, flags=flags), obj)
         if not ok:
-            raise SystemExit(f"{r['source']}:\n{out}")
-    print(f"compile: {len(rows)} C files")
+            raise SystemExit(f"{source}:\n{out}")
+        problems, used = verify_object(target, obj, rows, names)
+        for a, p in problems.items():
+            print(f"warning: {rows[a]} does not match: {'; '.join(p[:3])}")
+        data += [[a, size, name, str(Path(source).with_suffix(".o"))] for name, a, size in used if size]
+    (LOCAL / "c_data.json").write_text(json.dumps(sorted(data)))
+    print(f"compile: {len(groups)} C files, {len(data)} data sections")
 
 
 def link():
@@ -153,10 +162,10 @@ def main():
     asm_only = "--asm-only" in sys.argv
     if not asm_only and not SNC.exists():
         raise SystemExit(f"SNC not found at {SNC}. Use --asm-only, or see docs/compiler.md.")
-    subprocess.run([sys.executable, str(ROOT / "tools/split.py"), *sys.argv[1:]], check=True)
-    assemble()
     if not asm_only:
         compile_c()
+    subprocess.run([sys.executable, str(ROOT / "tools/split.py"), *sys.argv[1:]], check=True)
+    assemble()
     layout = json.loads((ROOT / "config/elf_layout.json").read_text())
     order = json.loads((LOCAL / "reloc_order.json").read_text())
     image = write_psp_elf(read_linked(link()), layout, order)

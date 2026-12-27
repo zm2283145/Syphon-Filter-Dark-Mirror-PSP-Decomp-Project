@@ -44,6 +44,12 @@ def compile_file(src, obj, flags, exe=SNC, timeout=60):
     return obj.exists() and obj.stat().st_size > 0, out
 
 
+# What the psp-gcc driver passes on. The driver itself cannot run from a Windows drive.
+GCC_FLAGS = ["-march=allegrex", "-mtune=allegrex", "-mno-ulsw", "-D__SCE__", "-D__psp__", "-DMIPSEL", "-D_MIPSEL",
+             "-D__MIPSEL__", "-D__MIPSEL", "-D__GNUC__=3", "-D__GNUC_MINOR__=3", "-D__mips_hard_float",
+             "-D__mips_single_float"]
+
+
 def compile_row(row, obj):
     """Compile the source of one config/matches.csv row. Returns (ok, output)."""
     src, flags = ROOT / row["source"], row["flags"].split()
@@ -52,6 +58,26 @@ def compile_row(row, obj):
     if row["compiler"].startswith("psp-gcc-"):
         return compile_gcc(src, obj, row["compiler"][8:], flags)
     return False, f"unknown compiler {row['compiler']}"
+
+
+def sort_symbols(path):
+    """Put local symbols first. Sony's 2004 assembler does not, and today's GNU ld refuses that."""
+    b = bytearray(Path(path).read_bytes())
+    h = struct.unpack_from("<16sHHIIIIIHHHHHH", b, 0)
+    heads = [h[6] + 40 * i for i in range(h[12])]
+    secs = [struct.unpack_from("<10I", b, o) for o in heads]
+    at, tab = next((o, s) for o, s in zip(heads, secs) if s[1] == 2)
+    syms = [bytes(b[tab[4] + 16 * i:tab[4] + 16 * i + 16]) for i in range(tab[5] // 16)]
+    order = sorted(range(len(syms)), key=lambda i: syms[i][12] >> 4 != 0)
+    b[tab[4]:tab[4] + tab[5]] = b"".join(syms[i] for i in order)
+    struct.pack_into("<I", b, at + 28, sum(s[12] >> 4 == 0 for s in syms))
+    new = {old: i for i, old in enumerate(order)}
+    for s in secs:
+        if s[1] == 9:
+            for o in range(s[4], s[4] + s[5], 8):
+                info = struct.unpack_from("<I", b, o + 4)[0]
+                struct.pack_into("<I", b, o + 4, new[info >> 8] << 8 | info & 0xFF)
+    Path(path).write_bytes(b)
 
 
 def compile_gcc(src, obj, version, flags):
@@ -77,11 +103,12 @@ def compile_gcc(src, obj, version, flags):
                 part.rename(cache)
             inc += ["-isystem", str(cache)]
         shutil.copyfile(src, f"{d}/x.c")
-        for cmd in ([str(cc1), "-quiet", *inc, *flags, f"{d}/x.c", "-o", f"{d}/x.s"],
-                    [str(base / "psp-gcc-1.3.1/bin/psp-as"), "-G0", f"{d}/x.s", "-o", f"{d}/x.o"]):
+        for cmd in ([str(cc1), "-quiet", *inc, *GCC_FLAGS, *flags, f"{d}/x.c", "-o", f"{d}/x.s"],
+                    [str(base / "psp-gcc-1.3.1/bin/psp-as"), "-G0", "-O3", "-mabi=eabi", f"{d}/x.s", "-o", f"{d}/x.o"]):
             r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if r.returncode:
                 return False, r.stdout.decode("latin1")
+        sort_symbols(f"{d}/x.o")
         shutil.copyfile(f"{d}/x.o", obj)
     return True, ""
 

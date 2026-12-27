@@ -6,7 +6,7 @@ Functions go into the original source file where config/report_units.tsv knows i
 name, and into src/unsorted otherwise. Functions that need clashing declarations go into
 a second part of the file. Every file is compiled and verified as written. Exact
 functions are added to config/matches.csv and functions that differ only by the argument
-area to config/frame_only.csv.
+area to config/frame_only.csv. Run frame_only.py --credit after it.
 """
 import csv
 import json
@@ -224,7 +224,7 @@ def main():
             failed += [(path, hex(a), p) for a, p in bad.items()]
             for a in f.functions:
                 rows["frame_only" if drafts[a][3] else "matches"].append(
-                    [f"0x{a:08X}", f"func_{a:08X}", path, "snc", flags, *([drafts[a][3]] if drafts[a][3] else [])])
+                    [f"0x{a:08X}", f"func_{a:08X}", path, "snc", flags, *([drafts[a][3], ""] if drafts[a][3] else [])])
     kept = {ROOT / r[2] for new in rows.values() for r in new}
     for old in (ROOT / "src").rglob("*.cc"):
         if old not in kept and drafted(old.relative_to(ROOT)):
@@ -232,7 +232,7 @@ def main():
     for name, new in rows.items():
         with open(ROOT / f"config/{name}.csv", "w", newline="") as f:
             out = csv.writer(f, lineterminator="\n")
-            out.writerow(["address", "name", "source", "compiler", "flags"] + ["area"] * (name == "frame_only"))
+            out.writerow(["address", "name", "source", "compiler", "flags"] + ["area", "reason"] * (name == "frame_only"))
             out.writerows(sorted(lists[name] + new))
         print(f"{name}: {len(new)} drafted, {len(lists[name]) + len(new)} in all")
     print(f"{len(failed)} dropped:", failed[:6])

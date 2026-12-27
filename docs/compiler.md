@@ -12,8 +12,10 @@ Every byte claim here comes from `tools/probe.py` or `tools/find_probe.py`.
 | Network libraries and Sony SDK code in DM | Sony psp-gcc 3.3.3 (Allegrex) | mix of `-O2` and `-O3`, `-G0` | Proven by zlib. 1.3.1 and 1.7.1 score the same |
 
 So 1.2.7503.0 is **close but wrong** for Dark Mirror, and is a usable starting point for the other two. In a blind
-test on 35 DM functions, 29 differed from it only in the stack area described below. When a private study copy of the
-compiler was changed to reserve that area, 31 of the 35 matched exactly.
+test on 35 DM functions, 29 differed from it only in the stack area described below.
+
+**Many Dark Mirror matches use an adjusted copy of 1.2.7503.0, which is not an original compiler.** It is called
+`snc-1.2.7503-argarea` everywhere and imitates the older build, which has not been found. See "The adjusted compiler".
 
 ## The compiler is SNC
 
@@ -76,29 +78,61 @@ up to 16. One to four words give 16 bytes. Calls with five or six give 32 (for e
 call without arguments gives nothing. The rule is useful when guessing sources: 0x004C0154 reserves the area for a
 call that looks empty, which shows that the call passes `a0` on.
 
-### Study: can this compiler be made to do it?
+## The adjusted compiler
 
-Yes. This was a feasibility test on a copy in `local/`. Neither the copy nor the change is in this repository, and no
-function is credited because of it. Two decisions in the compiler are involved:
+`snc-1.2.7503-argarea` is SNC 1.2.7503.0 with two edits by this project. The project owner approved its use on
+2026-12-27, on condition that every match made with it is labelled. **If the real older build turns up, every one of
+these matches must be checked again with it.**
 
-1. The front end sizes the outgoing argument area from stack arguments only. The study copy also counts the arguments
-   passed in registers.
-2. The back end resets the frame to empty when no local variable is left in it. That also drops the argument area. The
-   study copy skips that reset.
+### What was changed
 
-Nothing else was changed: no output was edited, and instruction selection, register allocation and scheduling are untouched.
+1. The front end (`pspcfe.exe`) sizes the outgoing argument area from stack arguments only. The adjusted copy also
+   counts the arguments passed in registers.
+2. The back end (`pspcor.exe`) resets the frame to empty when no local variable is left in it, which also drops the
+   argument area. The adjusted copy skips that reset.
 
-| Set | 1.2.7503.0 | Study copy | Got worse |
-|---|---|---|---|
-| `holdout.cpp`, 35 functions not used to develop the change | 0 exact, 29 frame-only | 31 exact | none |
-| `probes.cpp`, 27 functions | 7 exact, 10 frame-only | 17 exact | none |
-| SNC functions credited in `matches.csv` | 22 of 22 | 22 of 22 | none |
-| `frame_only.csv` as it stood then, 10 functions | 0 of 10 | 10 of 10 | none |
+No compiler output is edited. Instruction selection, register allocation and scheduling were not touched.
 
-The 14 functions that still differ also differ with the original compiler, in ways that look like wrong source guesses.
-That has not been shown for each one. Skipping the frame reset could also keep space for local variables that the older
-compiler removed; no tested function showed that. All tested functions are at most 0x6C bytes, so larger ones are
-untested. The real older build may differ in other ways that this test did not reach.
+### Rules
+
+- `tools/make_argarea.py` makes the copy from your own 1.2.7503.0 files. It checks the SHA-256 before and after. It
+  contains offsets and our own bytes, but no compiler code. Neither copy may be committed.
+- `tools/snc.py` checks the SHA-256 of the driver, front end, back end and assembler of both compilers before every
+  run, and stops if one differs.
+- The copy is frozen. Any further change needs the owner's approval first.
+- The unmodified compiler is used wherever it matches. `tools/progress.py` compiles each adjusted match with the
+  unmodified one too, and refuses to count it if that also matches.
+- A match needs the same full check as any other: every word and every relocation target equal, from the compiler's own
+  output, and an identical executable. `tools/progress.py` shows the totals for each compiler.
+- The edit must not be used to excuse a wrong source guess.
+
+### Test results
+
+| Set | 1.2.7503.0 | Adjusted copy |
+|---|---|---|
+| `holdout.cpp`, 35 functions not used to develop the change | 0 exact, 29 frame-only | 31 exact |
+| `probes.cpp`, 27 functions | 7 exact, 10 frame-only | 17 exact |
+| `larger.cpp`, 8 functions of 0x10C to 0x16C bytes | 0 exact, 4 frame-only | 6 exact |
+| `larger.cpp`, 3 functions that pass arguments on the stack | 0 exact | 2 exact |
+| short `-O2` functions that were in `frame_only.csv` | 0 of 2,163 | 2,163 of 2,163 |
+| short `-O0` functions in `frame_only.csv` | 0 of 42 | **0 of 42** |
+
+The larger functions have loops, up to ten saved registers, local objects of up to 0x138 bytes or up to 11 calls. Two
+matched on the first attempt, and four more after corrections to the source. All eight get the retail frame size. The
+other two are 0x00257EF0, where a constant is loaded in a different order around an indirect call, and 0x0007A778, a
+constructor that keeps one more pointer in a register. The stack-argument test covers calls with up to 20 argument
+words, float arguments included; retail and the adjusted copy place the arguments and the area alike. The third one,
+0x003FBA48, differs only in the register that holds two addresses. These three misses look like wrong source guesses;
+that has not been shown.
+
+### Known limits
+
+- **It does not work at `-O0`.** Those functions also have the argument area in retail, but the adjusted copy leaves it
+  out. All 42 stay in `config/frame_only.csv`, uncounted, with the reason.
+- The larger functions were picked because their meaning was clear, so they are easier than average.
+- Skipping the frame reset could keep space for local variables that the older compiler removed. No tested function
+  showed that.
+- The real build may differ in ways that these tests did not reach.
 
 ## Flags
 
@@ -108,6 +142,8 @@ untested. The real older build may differ in other ways that this test did not r
 - `-Xretpts=1` loses the DM functions with several returns. `-Xsched`, `-Xmopt`, `-Xreg`, `-Xunroll` and
   `-Xconstp` should stay at their `-O2` defaults.
 - `-Xreg=2`, which Combat Ops needs for some functions, changes nothing in either DM probe set.
+- Constants are shared between equal types only: a `u32` 0xFFFFFFFE and an `int` -2 are loaded separately. This helps to
+  recover types.
 - LS 0x00228A24 (28 bytes) matches with `-O2 -g` or `-O2 -Xretpts=1`, but LS 0x0012D3EC (probe 0x0015EC00) and
   0x00156034 (probe 0x0018D97C) match with plain `-O2` and not with `-g`. LS may mix settings per library.
 - Some SNC code near the end of DM's `.text` (for example 0x005A8058) keeps every variable on the stack. That is `-O0` code.
@@ -129,10 +165,12 @@ bytes. The compiler must be called the way Sony's driver calls it (`-march=alleg
 Put the compilers in `local/compilers/` (ignored by git), then inside WSL:
 
 ```
+python3 tools/make_argarea.py
 python3 tools/probe.py -- -O2
 python3 tools/probe.py --file probes/holdout.cpp -- -O2
 python3 tools/probe.py --show 0014F8F0 -- -O2
 python3 tools/frame_only.py
+SNC_EXE=$PWD/local/compilers/snc-1.2.7503-argarea/pspsnc.exe python3 tools/probe.py --file probes/larger.cpp -- -O2
 python3 tools/probe.py --gcc 1.3.1 --file probes/probes_gcc.c -- -O3 -G0
 python3 tools/find_probe.py /path/to/other/game.elf -- -O2
 ```

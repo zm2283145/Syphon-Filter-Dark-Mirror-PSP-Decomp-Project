@@ -4,6 +4,9 @@ A function counts only if its C source compiles now and the result equals the re
 bytes and relocation targets. Listing it in config/matches.csv is not enough, and
 assembly never counts. The full build (tools/build.py) is the final check.
 
+Totals are split by compiler. snc-1.2.7503-argarea is our adjusted copy of SNC, not an
+original compiler. It counts only where the unmodified SNC does not match.
+
   python3 tools/progress.py [--json FILE]      (run inside WSL; needs the compilers)
 """
 import csv
@@ -14,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from probe import Target  # noqa: E402
-from snc import TMP, compile_row  # noqa: E402
+from snc import ARGAREA, TMP, compile_row  # noqa: E402
 from split import load_matches  # noqa: E402
 from verify import by_source, known_names, verify_object  # noqa: E402
 
@@ -28,6 +31,11 @@ def verify(target, matches):
             problems, _, _ = verify_object(target, obj, rows, names)
         else:
             problems = {a: [f"did not compile: {out.strip()[:200]}"] for a in rows}
+        if ok and compiler == ARGAREA:
+            ok, _ = compile_row(dict(source=source, compiler="snc", flags=flags), obj)
+            fails = verify_object(target, obj, rows, names)[0] if ok else rows
+            for a in rows.keys() - fails.keys() - problems.keys():
+                problems[a] = ["the unmodified SNC matches too, so list it with compiler snc"]
         for a, p in problems.items():
             print(f"NOT COUNTED {rows[a]}: {'; '.join(p[:3])}")
         good |= rows.keys() - problems.keys()
@@ -53,8 +61,17 @@ def main():
         print(f"{r['region']:42} {r['matched_functions']:6} /{r['functions']:7} {r['matched_bytes']:9} /{r['bytes']:10}")
     print(f"matched: {100 * total['matched_functions'] / total['functions']:.3f}% of functions, "
           f"{100 * total['matched_bytes'] / total['bytes']:.3f}% of code bytes")
+    compilers = {}
+    for a in good:
+        c = compilers.setdefault(matches[a]["compiler"], dict(functions=0, bytes=0))
+        c["functions"] += 1
+        c["bytes"] += target.sizes[a]
+    labels = {"snc": "original SNC 1.2.7503.0", ARGAREA: "ADJUSTED SNC, not an original compiler"}
+    print("by compiler:")
+    for name, c in sorted(compilers.items()):
+        print(f"  {name:24} {c['functions']:6} functions {c['bytes']:8} bytes  {labels.get(name, 'original Sony psp-gcc')}")
     if "--json" in sys.argv:
-        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(dict(total=total, regions=report), indent=1))
+        Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(dict(total=total, compilers=compilers, regions=report), indent=1))
 
 
 if __name__ == "__main__":

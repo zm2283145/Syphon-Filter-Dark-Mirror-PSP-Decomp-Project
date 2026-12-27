@@ -1,4 +1,5 @@
 """Run the compilers in local/compilers from WSL, and read the objects they make."""
+import functools
 import hashlib
 import os
 import shutil
@@ -10,7 +11,23 @@ import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SNC = ROOT / "local/compilers/pspsnc_1.2.7503.0/pspsnc.exe"
+COMPILERS = ROOT / "local/compilers"
+SNC = COMPILERS / "pspsnc_1.2.7503.0/pspsnc.exe"
+# Our adjusted copy of 1.2.7503.0. It is not an original compiler: see docs/compiler.md.
+ARGAREA = "snc-1.2.7503-argarea"
+SNC_BUILDS = {"snc": SNC, ARGAREA: COMPILERS / ARGAREA / "pspsnc.exe"}
+SNC_FILES = {  # SHA-256 of the programs that take part in a compile. Both sets are frozen.
+    "snc": {
+        "pspsnc.exe": "b02e70f0319f1309171deeac730e6b821a0a91afb536e65ee61e2a85962621c2",
+        "pspas.exe": "48feaeb31ba159953d2efc8a4422faaca8e41f0e1ae61c10bce65944b9a403cc",
+        "pspcfe.exe": "092bc36c8208a709dc30af13fc3490a33a746a727dc41a6e64e679934fad191a",
+        "pspcor.exe": "36e43e9f098e235a8ed66487e5f1881d230294b3171c73f56b345dc738d64b9f"},
+    ARGAREA: {
+        "pspsnc.exe": "b02e70f0319f1309171deeac730e6b821a0a91afb536e65ee61e2a85962621c2",
+        "pspas.exe": "48feaeb31ba159953d2efc8a4422faaca8e41f0e1ae61c10bce65944b9a403cc",
+        "pspcfe.exe": "e2573ec186c566ba96b173935246fa8a11875fc8b319d6ac56534be3920e58dd",
+        "pspcor.exe": "1d704d2ba60a5dc896a275131ee34c0bc24f58ae1d2942af4c18bb19b4dfa4e9"},
+}
 TMP = ROOT / "local/tmp"
 
 
@@ -19,6 +36,19 @@ def win(path):
     if sys.platform != "win32" and p.startswith("/mnt/") and p[6] == "/":
         return p[5].upper() + ":" + p[6:]
     return p
+
+
+@functools.lru_cache(None)
+def snc_exe(name):
+    """The driver of an SNC build, after checking that its files are the expected ones."""
+    exe = SNC_BUILDS[name]
+    for f, want in SNC_FILES[name].items():
+        path = exe.with_name(f)
+        if not path.exists():
+            raise SystemExit(f"{path} is missing. See docs/compiler.md.")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != want:
+            raise SystemExit(f"{path} is not the approved file for {name}: its SHA-256 differs")
+    return exe
 
 
 def compile_file(src, obj, flags, exe=SNC, timeout=60):
@@ -57,14 +87,15 @@ def compile_row(row, obj):
     Objects are kept in local/cache under a hash of everything that goes into them.
     """
     src, flags = ROOT / row["source"], row["flags"].split()
+    exe = snc_exe(row["compiler"]) if row["compiler"] in SNC_BUILDS else None
     key = hashlib.sha1(repr((row["compiler"], flags, src.suffix)).encode())
     headers = [*sorted((ROOT / "src").glob("*.h")), *sorted(src.parent.glob("*.h"))]
     for f in (src, *headers, Path(__file__)):
         key.update(f.read_bytes() + b"\0")
     kept = ROOT / f"local/cache/{key.hexdigest()}.o"
     if not kept.exists():
-        if row["compiler"] == "snc":
-            ok, out = compile_file(src, obj, [*flags, f"-I{win(ROOT / 'src')}"], timeout=300)
+        if exe:
+            ok, out = compile_file(src, obj, [*flags, f"-I{win(ROOT / 'src')}"], exe, timeout=300)
         elif row["compiler"].startswith("psp-gcc-"):
             ok, out = compile_gcc(src, obj, row["compiler"][8:], flags)
         else:

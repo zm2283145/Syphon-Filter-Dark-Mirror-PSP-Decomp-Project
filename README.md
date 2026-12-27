@@ -16,11 +16,24 @@ ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 
 ## Status
 
-The whole executable is split into assembly and rebuilds byte for byte. 3,609 of 21,678 functions (73,524 bytes of
-5.9 MB of code) are compiled from C or C++ and linked into that build. Most of them are very short functions without
-branches, drafted by a script with placeholder names. The rest are zlib, part of the C library and a few game functions.
-The compiler is SN Systems SNC, but the exact 2005-2006 build used for this game has not been found; see
-[docs/compiler.md](docs/compiler.md).
+The whole executable is split into assembly and rebuilds byte for byte. 5,778 of 21,678 functions (198,912 bytes of
+5.9 MB of code) are compiled from C or C++ and linked into that build.
+
+**2,169 of these matches use an adjusted compiler, not an original one.** The SN Systems SNC build that made this
+game, from 2005-2006, has not been found. The closest one available, 1.2.7503.0, lays out the stack differently in
+functions that pass arguments. Our adjusted copy of it, `snc-1.2.7503-argarea`, imitates the older layout. If the real
+build turns up, every one of these matches must be checked again.
+
+| Compiler | Functions | Bytes |
+|---|---|---|
+| SNC 1.2.7503.0, unmodified | 3,597 | 62,920 |
+| `snc-1.2.7503-argarea`, **adjusted by this project** | 2,169 | 125,388 |
+| Sony psp-gcc 3.3.3 (zlib) | 12 | 10,604 |
+
+The `compiler` column in `config/matches.csv` names the compiler of every function. Public progress totals include all
+three. What was changed, why, and how it was tested is in [docs/compiler.md](docs/compiler.md).
+
+Most matched functions are very short and have no branches. They were drafted by a script, with placeholder names.
 
 ## Build
 
@@ -33,9 +46,10 @@ python3 tools/build.py --asm-only
 
 This decrypts `EBOOT.BIN` from the image, splits it, rebuilds it, and compares the SHA-1 with the original.
 Leave out `--asm-only` to link the C functions as well. That needs SNC in `local/compilers/pspsnc_1.2.7503.0/`,
-psp-gcc in `local/compilers/psp-gcc-1.3.1/`, and WSL, which can run both.
+psp-gcc in `local/compilers/psp-gcc-1.3.1/`, and WSL, which can run both. Run `python3 tools/make_argarea.py` once to
+make the adjusted copy of SNC. The build refuses compiler files with an unexpected SHA-256.
 
-- `python3 tools/progress.py` counts C functions that compile to the retail bytes.
+- `python3 tools/progress.py` counts C functions that compile to the retail bytes, for each compiler.
 - [docs/executable.md](docs/executable.md) describes the ELF, relocations and source file order.
 - [docs/HANDOFF.md](docs/HANDOFF.md) lists what is done and what comes next.
 

@@ -148,7 +148,7 @@ def main():
     for addr, (diff, words, alt) in sorted(res.items()):
         kind = "MATCH" if not diff else "frame" if not alt else "diff "
         print(f"{kind} {addr:08X} {'' if kind != 'diff ' else '; '.join(alt[:3])}")
-        if diff and alt is not None:
+        if diff and alt is not None and "SNC_EXE" not in os.environ:
             words = add_argument_area(words)
         if a.show and (a.show == "all" and kind == "diff " or f"{addr:08X}" in a.show.upper().split(",")):
             import rabbitizer

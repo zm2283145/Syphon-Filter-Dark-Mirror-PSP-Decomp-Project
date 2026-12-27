@@ -8,8 +8,9 @@ The input is the committed function list and the committed list of matched funct
 No game files or compiler are needed, so GitHub Actions can run this. It does not prove
 the matches: the project's own match check does, on a machine that has the game.
 
-Only code is counted. Data is left out because it is not tracked yet, and nothing is
-marked "complete" because no matched function is linked into a full rebuild yet.
+Only code is counted. Data is left out because it is not tracked yet. Matched functions
+are linked into the full rebuild, but units here are address blocks, not original source
+files, so none is marked "complete".
 Unmatched functions are always reported as 0%.
 """
 import argparse

@@ -98,4 +98,5 @@ python3 tools/find_probe.py /path/to/other/game.elf -- -O2
 ## What is needed
 
 An SNC for PSP from about mid-2005 to January 2006. The only public PSP build found so far is
-1.2.7503.0, which ProDG for PSP 1.4.1 also contains.
+1.2.7503.0, which ProDG for PSP 1.4.1 also contains. `PSP/PSPother.zip` in the archive.org item `sn_sys_consoles_2`
+has not been looked at and may hold something older.

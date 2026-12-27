@@ -79,42 +79,60 @@ def written_reg(w):
 def text_targets(elf):
     """Resolve every .text relocation to an address: {address: (type, target)}.
 
-    A LO16 is paired with the LUI that last loaded its base register. Where that
-    cannot be seen (the value crossed a call or a branch), the pairing falls back
-    to the nearest preceding HI16 in relocation order, as the PSP loader does.
-    Both choices reproduce the same bytes; only the symbol shown can differ.
+    A LO16 needs the LUI that loaded its base register. In order of trust:
+    1. the HI16 directly before it in relocation order, if the registers agree
+       (the assembler writes a HI16 next to the first LO16 that uses it);
+    2. the LUI still held by the register in a straight-line reading of the code;
+    3. the last relocated LUI of that register, then the last HI16 in relocation order.
+    Every choice rebuilds the same bytes. The build also checks the target's segment.
+    Returns the targets and the number of LO16 that needed rule 3.
     """
     words, relocs = elf.words(".text"), elf.relocs(".text")
     base = elf.seg_base
-    kind, order_hi, last_hi = {}, {}, None
-    for addr, t, seg in relocs:
+    kind, partner, order_hi, last = {}, {}, {}, {}
+    for i, (addr, t, seg) in enumerate(relocs):
         kind[addr] = (t, seg)
         if t == R_HI16:
-            last_hi = addr
+            last[seg] = addr
         elif t == R_LO16:
-            order_hi[addr] = last_hi
-    out, live, users = {}, {}, {}
-    guessed = 0
+            order_hi[addr] = last[seg]
+            j = i - 1
+            while relocs[j][1] == R_HI16:  # several HI16 can share one LO16
+                hi = relocs[j][0]
+                if relocs[j][2] == seg:
+                    partner[hi] = addr
+                    if words[hi >> 2] >> 16 & 31 == words[addr >> 2] >> 21 & 31:
+                        partner.setdefault(-addr, hi)
+                j -= 1
+
+    def target_of(hi, lo_addr, seg):
+        lo = (words[lo_addr >> 2] & 0xFFFF ^ 0x8000) - 0x8000
+        return (((words[hi >> 2] & 0xFFFF) << 16) + lo + base[seg]) & 0xFFFFFFFF
+
+    out, live, recent, users, guessed = {}, {}, {}, {}, 0
     for i, w in enumerate(words):
         addr = i * 4
-        k = kind.get(addr)
-        wr = written_reg(w)
-        tag = None
-        if k:
-            t, seg = k
+        wr, tag = written_reg(w), None
+        if addr in kind:
+            t, seg = kind[addr]
             if t == R_26:
                 out[addr] = (t, (w & 0x3FFFFFF) << 2)
             elif t == R_HI16:
                 tag = addr
+                recent[w >> 16 & 31, seg] = addr
             elif t == R_LO16:
-                hi = live.get(w >> 21 & 31)
+                reg = w >> 21 & 31
+                hi = partner.get(-addr, live.get(reg))
                 if hi is None or kind[hi][1] != seg:
-                    hi = order_hi[addr]
                     guessed += 1
-                lo = (w & 0xFFFF) - ((w & 0x8000) << 1)
-                target = (((words[hi >> 2] & 0xFFFF) << 16) + lo + base[seg]) & 0xFFFFFFFF
+                    hi = recent.get((reg, seg))
+                    if hi is None or addr - hi > 0x4000:
+                        hi = order_hi[addr]
+                target = target_of(hi, addr, seg)
                 out[addr] = (t, target)
                 users.setdefault(hi, target)
+            else:
+                raise SystemExit(f"unexpected .text relocation type {t}")
         elif w >> 26 == 0 and w & 0x3F in (0x21, 0x25) and not w >> 16 & 31:
             tag = live.get(w >> 21 & 31)  # register move
         if wr:
@@ -122,20 +140,14 @@ def text_targets(elf):
                 live.pop(wr, None)
             else:
                 live[wr] = tag
-    # A HI16 with no visible user takes the target of the next LO16 in file order.
-    nxt = None
-    for addr, t, seg in reversed(relocs):
-        if t == R_LO16:
-            nxt = addr
-        elif t == R_HI16:
+    for addr, t, seg in relocs:
+        if t == R_HI16:
             target = users.get(addr)
-            if target is None or ((target - base[seg] + 0x8000) >> 16 & 0xFFFF) != words[addr >> 2] & 0xFFFF:
-                target = out[nxt][1] if nxt is not None else 0
-                if ((target - base[seg] + 0x8000) >> 16 & 0xFFFF) != words[addr >> 2] & 0xFFFF:
-                    target = base[seg] + ((words[addr >> 2] & 0xFFFF) << 16)
+            if addr in partner:
+                target = target_of(addr, partner[addr], seg)
+            if target is None:
+                target = base[seg] + ((words[addr >> 2] & 0xFFFF) << 16)
             out[addr] = (t, target)
-        elif t not in (R_26,):
-            raise SystemExit(f"unexpected .text relocation type {t}")
     return out, guessed
 
 

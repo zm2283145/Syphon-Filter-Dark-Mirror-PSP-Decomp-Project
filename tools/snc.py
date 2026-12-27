@@ -1,4 +1,4 @@
-"""Run SN Systems' pspsnc (a Windows program) from WSL or Windows and read its objects."""
+"""Run the compilers in local/compilers from WSL, and read the objects they make."""
 import os
 import shutil
 import struct
@@ -44,14 +44,40 @@ def compile_file(src, obj, flags, exe=SNC, timeout=60):
     return obj.exists() and obj.stat().st_size > 0, out
 
 
+def compile_row(row, obj):
+    """Compile the source of one config/matches.csv row. Returns (ok, output)."""
+    src, flags = ROOT / row["source"], row["flags"].split()
+    if row["compiler"] == "snc":
+        return compile_file(src, obj, [*flags, f"-I{win(ROOT / 'src')}"])
+    if row["compiler"].startswith("psp-gcc-"):
+        return compile_gcc(src, obj, row["compiler"][8:], flags)
+    return False, f"unknown compiler {row['compiler']}"
+
+
 def compile_gcc(src, obj, version, flags):
-    """Compile C with one of Sony's psp-gcc 3.3.3 builds ("1.3.1" or "1.7.1"). Runs in WSL only."""
+    """Compile C with one of Sony's psp-gcc 3.3.3 builds ("1.3.1" or "1.7.1"). Runs in WSL only.
+
+    The source folder, src/ and the compiler's own newlib headers are on the include path.
+    """
     base = ROOT / "local/compilers"
     cc1 = next((base / f"psp-gcc-{version}/lib/gcc-lib/psp").glob("*/cc1"))
     # These 2004 programs cannot stat files on a Windows drive, so work in memory.
     with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
-        shutil.copy(src, f"{d}/x.c")
-        for cmd in ([str(cc1), "-quiet", *flags, f"{d}/x.c", "-o", f"{d}/x.s"],
+        inc = []
+        for i, h in enumerate((Path(src).parent, ROOT / "src")):
+            os.mkdir(f"{d}/i{i}")
+            for f in h.glob("*.h"):
+                shutil.copy(f, f"{d}/i{i}")
+            inc += ["-I", f"{d}/i{i}"]
+        for i, h in enumerate((base / f"psp-gcc-{version}/psp/include", cc1.parent / "include")):
+            cache = Path(f"/dev/shm/psp-gcc-{version}-include{i}")
+            if not cache.exists():
+                part = Path(f"{d}/part{i}")
+                shutil.copytree(h, part)
+                part.rename(cache)
+            inc += ["-isystem", str(cache)]
+        shutil.copyfile(src, f"{d}/x.c")
+        for cmd in ([str(cc1), "-quiet", *inc, *flags, f"{d}/x.c", "-o", f"{d}/x.s"],
                     [str(base / "psp-gcc-1.3.1/bin/psp-as"), "-G0", f"{d}/x.s", "-o", f"{d}/x.o"]):
             r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if r.returncode:

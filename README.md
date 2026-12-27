@@ -14,12 +14,36 @@ No game data is included.
 
 ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 
-## Notes so far
+## Status
 
-- The whole game is one executable (`EBOOT.BIN`); `USRDIR/IRX` only holds Sony system/codec modules.
-- On PSP / PPSSPP the module loads at **0x08804000**.
-- The PS4/PS5 re-release (`PPSA06785`, Sony's PSP emulator) runs the *same code* loaded at 0x08800000 - after relocation it is word-for-word identical, so addresses map with a fixed 0x4000 shift.
-- Frame limiter: function at 0x08C18458 (PSP address) waits one vblank when the frame finished early, i.e. it is a 30 fps *floor*, not a lock; dt is measured excluding the wait.
+The whole executable is split into assembly and rebuilds byte for byte. Six functions (332 bytes of 5.9 MB of code)
+are written in C and linked into that build. The compiler is SN Systems SNC, but the exact 2005-2006 build used for
+this game has not been found; see [docs/compiler.md](docs/compiler.md).
+
+## Build
+
+You need Linux or WSL with `python3`, `pip`, `git`, `g++` and `binutils-mipsel-linux-gnu` 2.41 or later. Put your own
+`UCUS98641.iso` in this folder, then run:
+
+```
+python3 tools/build.py --asm-only
+```
+
+This decrypts `EBOOT.BIN` from the image, splits it, rebuilds it, and compares the SHA-1 with the original.
+Leave out `--asm-only` to link the C functions as well. That needs SNC in `local/compilers/pspsnc_1.2.7503.0/`
+and a system that can run Windows programs, such as WSL.
+
+- `python3 tools/progress.py` counts C functions that compile to the retail bytes.
+- [docs/executable.md](docs/executable.md) describes the ELF, relocations and source file order.
+- [docs/HANDOFF.md](docs/HANDOFF.md) lists what is done and what comes next.
+
+## Other notes
+
+These came from an earlier session and have not been checked again:
+
+- The PS4/PS5 re-release (`PPSA06785`, Sony's PSP emulator) runs the same code loaded at 0x08800000, so addresses differ by 0x4000.
+- Frame limiter: the function at 0x08C18458 (0x00414458 here) waits one vblank when the frame finished early. It is a
+  30 fps *floor*, not a lock, and the frame time is measured without the wait.
 
 ## Ground rules
 
@@ -29,9 +53,3 @@ ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 ```
 sha1sum -c checksums.sha1
 ```
-
-## Tooling (planned)
-
-- Split/disassemble the PSP ELF (Allegrex, MIPS32 little-endian) with [splat](https://github.com/ethteck/splat).
-- Match C against the original compiler (SN Systems / psp-gcc era toolchain - to be identified).
-- Ghidra / PPSSPP debugger for reversing.

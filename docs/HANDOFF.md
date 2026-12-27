@@ -9,8 +9,8 @@ Last updated 2026-12-27.
 | Decryption | done; SHA-1 `46d2fcd7f4ab520dd4a0de0511d6ec3a5f7e5cd4` |
 | Rebuild from assembly | identical to retail, whole file |
 | Functions found | 21,678 in 5,937,748 bytes; 19,521 are confirmed by a call or pointer, the rest are inferred |
-| Functions in C, linked and identical | 34 (12,060 bytes): 6 game, 12 zlib, 16 C library |
-| Near matches, not counted | 41 that differ only by the argument area (`config/frame_only.csv`) |
+| Functions in C, linked and identical | 3,609 (73,524 bytes): 12 zlib, 16 C library, the rest short SNC functions |
+| Near matches, not counted | 2,205 that differ only by the argument area (`config/frame_only.csv`) |
 | Compiler | SNC at `-O2`, an older build than the one we have. psp-gcc 3.3.3 for the network and SDK libraries |
 
 ## Commands
@@ -35,7 +35,10 @@ python3 tools/rtti.py --save        # regenerates config/classes.csv and virtual
 1. `setup.py` reads and decrypts `EBOOT.BIN`.
 2. `split.py` writes `local/asm`, using relocations to turn addresses into symbols. VFPU instructions are written as
    words with the disassembly in a comment, because GNU `as` does not know them.
-3. Each function in `config/matches.csv` is compiled and takes the place of its assembly in the link.
+3. Every file named in `config/matches.csv` is compiled and checked. Its functions take the place of their assembly.
+   The bytes come from the compiler's object, and the addresses in them from the object's own symbols. One file can
+   supply any number of functions, and they need not be neighbours. Objects are kept in `local/cache` under a hash of
+   the source, headers and flags.
 4. `build.py` links each segment at address 0, converts the linker's relocations to PSP format and writes the ELF
    from `config/elf_layout.json`.
 
@@ -58,6 +61,13 @@ a function in `matches.csv` only after `progress.py` accepts it, and keep the fi
 4. An object may bring strings or tables. `verify.py` finds where they belong and the build puts them there.
    Switch tables made by SNC have not been tried in the full build yet (0x0027FA7C would be the first).
 
+## Drafting short functions
+
+`tools/straight.py` writes C++ for functions without branches, compiles it in several styles and keeps what matches. Run
+it for `-O2` and `-O0`, then `tools/emit.py`, which writes the source files and updates both lists. A function goes into
+its original file where `config/report_units.tsv` knows that by name, and into `src/unsorted` otherwise. Files that start
+with "Drafted by tools/straight.py" are rewritten on every run. Remove that line from a file before editing it by hand.
+
 ## Next steps
 
 1. Decide how to handle the compiler (see below). It affects most of the game code.
@@ -69,12 +79,10 @@ a function in `matches.csv` only after `progress.py` accepts it, and keep the fi
 
 ## Known gaps
 
-- Each C file supplies one SNC function to the link, because SNC puts all code of a file in one section. The thousands
-  of 8 to 12 byte getters need a way to link a run of neighbouring functions from one file before they are worth doing.
 - 2,157 function boundaries are inferred from control flow. Handwritten assembly near 0x004579C0 is one doubtful spot.
 - 1,557 low-half relocations were paired by a fallback rule. The bytes are right, but a symbol shown there may be wrong.
 - `config/regions.csv` is broad. The 989snd area and the GCC library at 0x004A9C64 are not properly identified.
-- The sources in `src/functions` use placeholder names. Their original files and class names are not known.
+- Most sources use placeholder names for functions, fields and globals. `src/vcall.h` stands in for the real classes.
 
 ## Open decision for the project owner
 

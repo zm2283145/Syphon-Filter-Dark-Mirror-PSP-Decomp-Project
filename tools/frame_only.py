@@ -3,10 +3,11 @@
   python3 tools/frame_only.py      (run inside WSL)
 
 SNC 1.2.7503.0 leaves out the 16 bytes that Dark Mirror's older SNC reserves below the
-frame of a function that passes arguments. For the functions listed there, that must be
-the only difference. This tool applies the rule to the compiled code (every sp-relative
-offset moves up by 16 and the frame grows to fit, rounded to 16), then requires every
-word, relocation and address to equal retail. Nothing here reaches matches.csv, the
+frame of a function that passes arguments: 4 bytes per argument word, rounded up to 16.
+For the functions listed there, that must be the only difference. The `area` column holds
+that size (16 if empty). This tool applies the rule to the compiled code (every sp-relative
+offset moves up by the area and the frame grows to fit, rounded to 16), then requires
+every word, relocation and address to equal retail. Nothing here reaches matches.csv, the
 progress totals, ByteMatch or the build.
 """
 import csv
@@ -24,14 +25,20 @@ def main():
     both = listed.keys() & load_matches().keys()
     if both:
         raise SystemExit(f"listed as matches too: {[hex(a) for a in both]}")
+    area = {a: int(r["area"] or 16) for a, r in listed.items()}
+    if any(x % 16 or not 16 <= x <= 64 for x in area.values()):
+        raise SystemExit("an area must be 16, 32, 48 or 64")
     target, names, good, size, obj = Target(), known_names(), 0, 0, TMP / "frame_only.o"
     for (source, compiler, flags), rows in by_source(listed).items():
         ok, out = compile_row(dict(source=source, compiler=compiler, flags=flags), obj)
         if not ok:
             print(f"BAD {source}: {out.strip()[:200]}")
             continue
-        exact, _ = verify_object(target, obj, rows, names)
-        near, _ = verify_object(target, obj, rows, names, add_argument_area)
+        exact, _, _ = verify_object(target, obj, rows, names)
+        near = {}
+        for x in {area[a] for a in rows}:
+            some = {a: n for a, n in rows.items() if area[a] == x}
+            near.update(verify_object(target, obj, some, names, lambda w: add_argument_area(w, x))[0])
         for a, name in rows.items():
             if a not in exact:
                 print(f"BAD {name}: it matches exactly, move it to config/matches.csv")

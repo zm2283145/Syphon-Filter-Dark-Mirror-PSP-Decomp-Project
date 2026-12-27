@@ -1,4 +1,5 @@
 """Run the compilers in local/compilers from WSL, and read the objects they make."""
+import hashlib
 import os
 import shutil
 import struct
@@ -51,13 +52,32 @@ GCC_FLAGS = ["-march=allegrex", "-mtune=allegrex", "-mno-ulsw", "-D__SCE__", "-D
 
 
 def compile_row(row, obj):
-    """Compile the source of one config/matches.csv row. Returns (ok, output)."""
+    """Compile the source of one config/matches.csv row. Returns (ok, output).
+
+    Objects are kept in local/cache under a hash of everything that goes into them.
+    """
     src, flags = ROOT / row["source"], row["flags"].split()
-    if row["compiler"] == "snc":
-        return compile_file(src, obj, [*flags, f"-I{win(ROOT / 'src')}"])
-    if row["compiler"].startswith("psp-gcc-"):
-        return compile_gcc(src, obj, row["compiler"][8:], flags)
-    return False, f"unknown compiler {row['compiler']}"
+    key = hashlib.sha1(repr((row["compiler"], flags, src.suffix)).encode())
+    headers = [*sorted((ROOT / "src").glob("*.h")), *sorted(src.parent.glob("*.h"))]
+    for f in (src, *headers, Path(__file__)):
+        key.update(f.read_bytes() + b"\0")
+    kept = ROOT / f"local/cache/{key.hexdigest()}.o"
+    if not kept.exists():
+        if row["compiler"] == "snc":
+            ok, out = compile_file(src, obj, [*flags, f"-I{win(ROOT / 'src')}"], timeout=300)
+        elif row["compiler"].startswith("psp-gcc-"):
+            ok, out = compile_gcc(src, obj, row["compiler"][8:], flags)
+        else:
+            ok, out = False, f"unknown compiler {row['compiler']}"
+        if not ok:
+            return False, out
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        part = kept.with_name(f"{kept.stem}.{os.getpid()}_{threading.get_ident()}")
+        shutil.copyfile(obj, part)
+        part.replace(kept)
+        return True, out
+    shutil.copyfile(kept, obj)
+    return True, ""
 
 
 def sort_symbols(path):
@@ -100,7 +120,11 @@ def compile_gcc(src, obj, version, flags):
             if not cache.exists():
                 part = Path(f"{d}/part{i}")
                 shutil.copytree(h, part)
-                part.rename(cache)
+                try:
+                    part.rename(cache)
+                except OSError:  # another worker was faster
+                    if not cache.exists():
+                        raise
             inc += ["-isystem", str(cache)]
         shutil.copyfile(src, f"{d}/x.c")
         for cmd in ([str(cc1), "-quiet", *inc, *GCC_FLAGS, *flags, f"{d}/x.c", "-o", f"{d}/x.s"],

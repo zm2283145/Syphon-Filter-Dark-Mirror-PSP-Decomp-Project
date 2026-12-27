@@ -43,6 +43,11 @@ class Elf:
                 return s
         return None
 
+    def high_half(self, addr):
+        """What a LUI holds for an address: relative to its segment, rounded for a signed low half."""
+        base = max(b for b in self.seg_base if b <= addr)
+        return (addr - base + 0x8000) >> 16
+
     def relocs(self, name):
         """Relocations of one section, in file order, as (address, type, target segment)."""
         s = self.by_name.get(".rel" + name)

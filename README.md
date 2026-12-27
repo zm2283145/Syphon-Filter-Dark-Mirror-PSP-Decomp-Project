@@ -16,9 +16,11 @@ ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 
 ## Status
 
-The whole executable is split into assembly and rebuilds byte for byte. 34 functions (12,060 bytes of 5.9 MB of code)
-are compiled from C and linked into that build: 6 from the game, zlib, and part of the C library. The compiler is SN Systems SNC, but the exact 2005-2006 build used for
-this game has not been found; see [docs/compiler.md](docs/compiler.md).
+The whole executable is split into assembly and rebuilds byte for byte. 3,609 of 21,678 functions (73,524 bytes of
+5.9 MB of code) are compiled from C or C++ and linked into that build. Most of them are very short functions without
+branches, drafted by a script with placeholder names. The rest are zlib, part of the C library and a few game functions.
+The compiler is SN Systems SNC, but the exact 2005-2006 build used for this game has not been found; see
+[docs/compiler.md](docs/compiler.md).
 
 ## Build
 

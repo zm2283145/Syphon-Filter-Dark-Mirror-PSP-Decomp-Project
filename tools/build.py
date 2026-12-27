@@ -61,24 +61,37 @@ def assemble():
 
 
 def compile_c():
-    """Compile every C file, check it, and record which data its object supplies."""
+    """Compile and check every C file, and record the code and data each one supplies.
+
+    The bytes come from the compiler's object, and each address in them from the object's
+    own symbols. A function that does not verify stops the build.
+    """
     from probe import Target
     from split import load_matches
     from verify import by_source, known_names, verify_object
-    target, names, data = Target(), known_names(), []
-    groups = by_source(load_matches())
-    for (source, compiler, flags), rows in groups.items():
-        obj = (LOCAL / "obj" / source).with_suffix(".o")
-        obj.parent.mkdir(parents=True, exist_ok=True)
-        ok, out = compile_row(dict(source=source, compiler=compiler, flags=flags), obj)
-        if not ok:
-            raise SystemExit(f"{source}:\n{out}")
-        problems, used = verify_object(target, obj, rows, names)
-        for a, p in problems.items():
-            print(f"warning: {rows[a]} does not match: {'; '.join(p[:3])}")
-        data += [[a, size, name, str(Path(source).with_suffix(".o"))] for name, a, size in used if size]
-    (LOCAL / "c_data.json").write_text(json.dumps(sorted(data)))
-    print(f"compile: {len(groups)} C files, {len(data)} data sections")
+    target, names = Target(), known_names()
+    groups, supplied, bad = by_source(load_matches()), [], 0
+    jobs = [(LOCAL / "obj" / f"{source}.{i}.o", source, compiler, flags, rows)
+            for i, ((source, compiler, flags), rows) in enumerate(groups.items())]
+
+    def one(job):
+        job[0].parent.mkdir(parents=True, exist_ok=True)
+        return compile_row(dict(source=job[1], compiler=job[2], flags=job[3]), job[0])
+    with ThreadPoolExecutor(JOBS) as ex:
+        for (obj, source, _, _, rows), (ok, out) in zip(jobs, ex.map(one, jobs)):
+            if not ok:
+                raise SystemExit(f"{source}:\n{out}")
+            problems, code, data = verify_object(target, obj, rows, names)
+            for a, p in problems.items():
+                bad += 1
+                print(f"{rows[a]} does not match: {'; '.join(p[:3])}")
+            for a, (words, rel) in code.items():
+                supplied.append(["code", a, len(words) * 4, struct.pack(f"<{len(words)}I", *words).hex(), rel])
+            supplied += [["data", a, len(b), b.hex(), rel] for a, (b, rel) in data.items()]
+    if bad:
+        raise SystemExit(f"{bad} functions in config/matches.csv do not match")
+    (LOCAL / "c_parts.json").write_text(json.dumps(supplied))
+    print(f"compile: {sum(len(r) for r in groups.values())} functions from {len(groups)} C files")
 
 
 def link():

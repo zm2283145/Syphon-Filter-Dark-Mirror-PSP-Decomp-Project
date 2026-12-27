@@ -27,8 +27,8 @@ MASK = {R_26: 0xFC000000, R_HI16: 0xFFFF0000, R_LO16: 0xFFFF0000}
 SYMBOL = re.compile(r"(?:func|D|p|L)_([0-9A-Fa-f]{8})")
 
 
-def add_argument_area(words):
-    """What the code would be if 16 bytes were reserved below the frame for arguments.
+def add_argument_area(words, area=16):
+    """What the code would be if `area` bytes were reserved below the frame for arguments.
 
     Used for diagnosis only. It never makes a function count as a match.
     """
@@ -37,10 +37,10 @@ def add_argument_area(words):
     if not mem:
         return words
     top = max((words[i] & 0xFFFF) + 4 for i in mem)
-    size = (top + 16 + 15) & ~15
+    size = (top + area + 15) & ~15
     out = list(words)
     for i in mem:
-        out[i] = words[i] & 0xFFFF0000 | ((words[i] & 0xFFFF) + 16)
+        out[i] = words[i] & 0xFFFF0000 | ((words[i] & 0xFFFF) + area)
     for i, w in enumerate(words):
         if w >> 16 == 0x27BD:
             out[i] = 0x27BD0000 | (-size & 0xFFFF if w & 0x8000 else size)

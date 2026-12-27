@@ -25,7 +25,7 @@ def verify(target, matches):
     for (source, compiler, flags), rows in by_source(matches).items():
         ok, out = compile_row(dict(source=source, compiler=compiler, flags=flags), obj)
         if ok:
-            problems, _ = verify_object(target, obj, rows, names)
+            problems, _, _ = verify_object(target, obj, rows, names)
         else:
             problems = {a: [f"did not compile: {out.strip()[:200]}"] for a in rows}
         for a, p in problems.items():

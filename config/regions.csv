@@ -1,0 +1,16 @@
+start,end,region,kind,evidence
+0x00000000,0x002C84AC,SFGame,game,source paths SFGame/Source in alphabetical order
+0x002C84AC,0x002C964C,Sony startup code,library,ELF entry point; GCC code style
+0x002C964C,0x003EFD28,CosmosLib,engine,source paths Libs/CosmosLib/Source
+0x003EFD28,0x003F6710,989snd SKAT and Sony libraries,library,source path 989snd/Skat; exact end not known
+0x003F6710,0x0043C364,CosmosLib,engine,source paths Libs/CosmosLib/Source
+0x0043C364,0x0043F4B8,zlib 1.2.1,library,inflate error strings; GCC code style
+0x0043F4B8,0x0044A630,989snd and Svo3 HttpSecure,library,mutex names and source path; not separated yet
+0x0044A630,0x00484F98,SCE-RT network libraries,library,DME 2.11 and Medius 2.11 and rt_ version strings; GCC code style
+0x00484F98,0x0049A808,SFOLobby,game,source paths Libs/SFOLobby
+0x0049A808,0x004A9C64,SCE-RT scertpp,library,source paths Libs/Rtime
+0x004A9C64,0x004B5C74,unidentified GCC library,library,GCC code style; version string SC3.01.06.03PSP
+0x004B5C74,0x004E2844,Svo3,library,source paths Svo3/client/core
+0x004E2844,0x004F18A8,SCE-RT certificates and crypto,library,rt_cert and rt_crypt version strings; GCC code style
+0x004F18A8,0x00509E78,C and C++ runtime,library,EDG runtime messages and printf code
+0x00509E78,0x005AB05C,inline and template functions,mixed,relocation order: placed after every object by the linker; owners in text_runs.csv

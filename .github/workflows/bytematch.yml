@@ -1,0 +1,25 @@
+# Uploads one objdiff-format report per version for ByteMatch.
+# The reports come from committed lists; no game files or compiler are used here.
+name: ByteMatch report
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the reports
+        run: python3 tools/bytematch.py --out build/bytematch
+      - name: Upload UCUS98641
+        uses: actions/upload-artifact@v4
+        with:
+          name: UCUS98641_report
+          path: build/bytematch/UCUS98641/report.json
+          if-no-files-found: error

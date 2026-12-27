@@ -1,0 +1,90 @@
+"""Run SN Systems' pspsnc (a Windows program) from WSL or Windows and read its objects."""
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SNC = ROOT / "local/compilers/pspsnc_1.2.7503.0/pspsnc.exe"
+TMP = ROOT / "local/tmp"
+
+
+def win(path):
+    p = str(path)
+    if sys.platform != "win32" and p.startswith("/mnt/") and p[6] == "/":
+        return p[5].upper() + ":" + p[6:]
+    return p
+
+
+def compile_file(src, obj, flags, exe=SNC, timeout=60):
+    """Compile src to obj. Returns (ok, output)."""
+    # Each worker needs its own temporary folder; the driver names files by process id.
+    tmp = TMP / f"w{os.getpid()}_{threading.get_ident() % 100000}"
+    tmp.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, TMP=win(tmp), TEMP=win(tmp))
+    env["WSLENV"] = (env.get("WSLENV", "") + ":TMP:TEMP").strip(":")
+    obj = Path(obj)
+    if obj.exists():
+        obj.unlink()
+    extra = dict(creationflags=0x08000000) if sys.platform == "win32" else {}
+    try:
+        r = subprocess.run([str(exe), *flags, "-c", win(src), "-o", win(obj)], env=env,
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, timeout=timeout, **extra)
+        out = r.stdout.decode("latin1")
+    except subprocess.TimeoutExpired:
+        out = "timed out"
+    for f in tmp.iterdir():
+        f.unlink()
+    tmp.rmdir()
+    return obj.exists() and obj.stat().st_size > 0, out
+
+
+def compile_gcc(src, obj, version, flags):
+    """Compile C with one of Sony's psp-gcc 3.3.3 builds ("1.3.1" or "1.7.1"). Runs in WSL only."""
+    base = ROOT / "local/compilers"
+    cc1 = next((base / f"psp-gcc-{version}/lib/gcc-lib/psp").glob("*/cc1"))
+    # These 2004 programs cannot stat files on a Windows drive, so work in memory.
+    with tempfile.TemporaryDirectory(dir="/dev/shm") as d:
+        shutil.copy(src, f"{d}/x.c")
+        for cmd in ([str(cc1), "-quiet", *flags, f"{d}/x.c", "-o", f"{d}/x.s"],
+                    [str(base / "psp-gcc-1.3.1/bin/psp-as"), "-G0", f"{d}/x.s", "-o", f"{d}/x.o"]):
+            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if r.returncode:
+                return False, r.stdout.decode("latin1")
+        shutil.copyfile(f"{d}/x.o", obj)
+    return True, ""
+
+
+def functions(path):
+    """{symbol: (words, {offset: (type, symbol)})} for every function in an object."""
+    b = Path(path).read_bytes()
+    h = struct.unpack_from("<16sHHIIIIIHHHHHH", b, 0)
+    secs = [struct.unpack_from("<10I", b, h[6] + 40 * i) for i in range(h[12])]
+    symtab = next(s for s in secs if s[1] == 2)
+    strs = secs[symtab[6]][4]
+    syms = []
+    for i in range(symtab[5] // 16):
+        n, val, size, info, _, shn = struct.unpack_from("<IIIBBH", b, symtab[4] + 16 * i)
+        name = b[strs + n:b.index(b"\0", strs + n)].decode("latin1")
+        syms.append((name, val, size, info, shn))
+    out = {}
+    for si, s in enumerate(secs):
+        if s[1] != 1 or not s[2] & 4 or not s[5]:
+            continue
+        code = struct.unpack_from(f"<{s[5] // 4}I", b, s[4])
+        rel = {}
+        for r in secs:
+            if r[1] == 9 and r[7] == si:
+                for k in range(r[5] // 8):
+                    off, inf = struct.unpack_from("<II", b, r[4] + 8 * k)
+                    sy = syms[inf >> 8]
+                    rel[off] = (inf & 0xFF, sy[0] or f"sec{sy[4]}")
+        marks = sorted((v, n) for n, v, z, i, sh in syms if sh == si and i & 15 != 3 and n)
+        for (v, n), nx in zip(marks, [m[0] for m in marks[1:]] + [s[5]]):
+            out[n] = (list(code[v // 4:nx // 4]), {o - v: q for o, q in rel.items() if v <= o < nx})
+    return out

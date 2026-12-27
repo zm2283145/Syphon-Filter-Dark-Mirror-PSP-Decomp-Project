@@ -14,3 +14,13 @@
 /baserom/
 /build/
 __pycache__/
+
+# Tools, compilers, scratch and everything generated from the game
+/local/
+/asm/
+*.o
+*.s
+*.i64
+*.idb
+*.gpr
+*.rep/

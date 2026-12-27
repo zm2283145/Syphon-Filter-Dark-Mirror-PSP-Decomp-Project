@@ -1,0 +1,2 @@
+start,end,note
+0x00396770,0x00397CE0,data block embedded in .text (0xEEEEEEEE fill); referenced from 0x00398020

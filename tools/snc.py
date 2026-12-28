@@ -81,6 +81,18 @@ GCC_FLAGS = ["-march=allegrex", "-mtune=allegrex", "-mno-ulsw", "-D__SCE__", "-D
              "-D__mips_single_float"]
 
 
+def read_object(path):
+    """The bytes of an object file, or None if it is missing, empty or cut short."""
+    try:
+        data = Path(path).read_bytes()
+    except FileNotFoundError:
+        return None
+    if len(data) < 52 or data[:4] != b"\x7fELF":
+        return None
+    sections, size, count = struct.unpack_from("<I", data, 32)[0], *struct.unpack_from("<HH", data, 46)
+    return data if sections and sections + size * count <= len(data) else None
+
+
 def compile_row(row, obj):
     """Compile the source of one config/matches.csv row. Returns (ok, output).
 
@@ -93,7 +105,8 @@ def compile_row(row, obj):
     for f in (src, *headers, Path(__file__)):
         key.update(f.read_bytes() + b"\0")
     kept = ROOT / f"local/cache/{key.hexdigest()}.o"
-    if not kept.exists():
+    data = read_object(kept)
+    if data is None:
         if exe:
             ok, out = compile_file(src, obj, [*flags, f"-I{win(ROOT / 'src')}"], exe, timeout=300)
         elif row["compiler"].startswith("psp-gcc-"):
@@ -102,12 +115,19 @@ def compile_row(row, obj):
             ok, out = False, f"unknown compiler {row['compiler']}"
         if not ok:
             return False, out
+        data = read_object(obj)
+        if data is None:
+            return False, f"the compiler left no usable object: {out}"
+        # An interrupted run must not leave half an object under the final name.
         kept.parent.mkdir(parents=True, exist_ok=True)
         part = kept.with_name(f"{kept.stem}.{os.getpid()}_{threading.get_ident()}")
-        shutil.copyfile(obj, part)
+        with open(part, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
         part.replace(kept)
         return True, out
-    shutil.copyfile(kept, obj)
+    Path(obj).write_bytes(data)
     return True, ""
 
 
@@ -159,7 +179,8 @@ def compile_gcc(src, obj, version, flags):
             inc += ["-isystem", str(cache)]
         shutil.copyfile(src, f"{d}/x.c")
         for cmd in ([str(cc1), "-quiet", *inc, *GCC_FLAGS, *flags, f"{d}/x.c", "-o", f"{d}/x.s"],
-                    [str(base / "psp-gcc-1.3.1/bin/psp-as"), "-G0", "-O3", "-mabi=eabi", f"{d}/x.s", "-o", f"{d}/x.o"]):
+                    [str(base / "psp-gcc-1.3.1/bin/psp-as"), "-G0", "-O3", "-mabi=eabi",
+                     *[f for f in flags if f == "-mulsw"], f"{d}/x.s", "-o", f"{d}/x.o"]):
             r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if r.returncode:
                 return False, r.stdout.decode("latin1")

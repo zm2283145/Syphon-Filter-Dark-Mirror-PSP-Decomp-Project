@@ -14,6 +14,7 @@ requires its output to equal retail as it is. --credit moves those that pass to
 config/matches.csv under that compiler name. The others stay, with the reason.
 """
 import csv
+import os
 import sys
 
 from probe import Target, add_argument_area
@@ -40,7 +41,7 @@ def main():
     area = {a: int(r["area"] or 16) for a, r in listed.items()}
     if any(x % 16 or not 16 <= x <= 64 for x in area.values()):
         raise SystemExit("an area must be 16, 32, 48 or 64")
-    target, names, obj = Target(), known_names(), TMP / "frame_only.o"
+    target, names, obj = Target(), known_names(), TMP / f"frame_only_{os.getpid()}.o"
     bad, ready = 0, {}
     for (source, compiler, flags), rows in by_source(listed).items():
         ok, out = compile_row(dict(source=source, compiler=compiler, flags=flags), obj)

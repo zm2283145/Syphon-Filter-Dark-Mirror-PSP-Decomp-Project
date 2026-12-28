@@ -11,6 +11,7 @@ original compiler. It counts only where the unmodified SNC does not match.
 """
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -24,7 +25,7 @@ from verify import by_source, known_names, verify_object  # noqa: E402
 
 def verify(target, matches):
     good, names = set(), known_names()
-    obj = TMP / "progress.o"
+    obj = TMP / f"progress_{os.getpid()}.o"
     for (source, compiler, flags), rows in by_source(matches).items():
         ok, out = compile_row(dict(source=source, compiler=compiler, flags=flags), obj)
         if ok:

@@ -16,7 +16,7 @@ ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 
 ## Status
 
-The whole executable is split into assembly and rebuilds byte for byte. 5,778 of 21,678 functions (198,912 bytes of
+The whole executable is split into assembly and rebuilds byte for byte. 6,025 of 21,678 functions (219,364 bytes of
 5.9 MB of code) are compiled from C or C++ and linked into that build.
 
 **2,169 of these matches use an adjusted compiler, not an original one.** The SN Systems SNC build that made this
@@ -28,7 +28,7 @@ build turns up, every one of these matches must be checked again.
 |---|---|---|
 | SNC 1.2.7503.0, unmodified | 3,597 | 62,920 |
 | `snc-1.2.7503-argarea`, **adjusted by this project** | 2,169 | 125,388 |
-| Sony psp-gcc 3.3.3 (zlib) | 12 | 10,604 |
+| Sony psp-gcc 3.3.3 (zlib, network libraries, speech codec) | 259 | 31,056 |
 
 The `compiler` column in `config/matches.csv` names the compiler of every function. Public progress totals include all
 three. What was changed, why, and how it was tested is in [docs/compiler.md](docs/compiler.md).
@@ -51,6 +51,7 @@ make the adjusted copy of SNC. The build refuses compiler files with an unexpect
 
 - `python3 tools/progress.py` counts C functions that compile to the retail bytes, for each compiler.
 - [docs/executable.md](docs/executable.md) describes the ELF, relocations and source file order.
+- [docs/tos-comparison.md](docs/tos-comparison.md) lists what the network code shares with *The Omega Strain*.
 - [docs/HANDOFF.md](docs/HANDOFF.md) lists what is done and what comes next.
 
 ## Other notes

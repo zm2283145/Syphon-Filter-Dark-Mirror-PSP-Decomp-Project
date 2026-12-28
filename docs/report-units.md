@@ -15,6 +15,7 @@ Relocation order shows where most original object files begin and end. Together 
 | `SFGame/npc.cc` | The object, or the functions around this one, name this file | `file name` |
 | `SFGame/gobj.cc~GobjMan.cc` | Lies between these two files; which one is not known | `neighbours` |
 | `SFGame/unnamed/cFireObj` | The object names no file; this is its most common class | `class name` |
+| `Libraries/SCE-RT Medius client` | A linked library, known from version strings and matching functions | `library` |
 | `SFGame/unnamed/object_258` | No name was found; the owner follows from its position | `position` |
 
 File and class names are original. The spelling of a folder is a label for the owner:

@@ -9,8 +9,11 @@ start,end,region,kind,evidence
 0x0044A630,0x00484F98,SCE-RT network libraries,library,DME 2.11 and Medius 2.11 and rt_ version strings; GCC code style
 0x00484F98,0x0049A808,SFOLobby,game,source paths Libs/SFOLobby
 0x0049A808,0x004A9C64,SCE-RT scertpp,library,source paths Libs/Rtime
-0x004A9C64,0x004B5C74,unidentified GCC library,library,GCC code style; version string SC3.01.06.03PSP
+0x004A9C64,0x004AC158,989snd streaming,library,snd_stream messages; GCC code style
+0x004AC158,0x004B442C,Nellymoser SC3 codec,library,version string SC3.01.06.03PSP; 34 functions match; exact end not known
+0x004B442C,0x004B5C74,unidentified GCC library,library,GCC code style; follows the codec
 0x004B5C74,0x004E2844,Svo3,library,source paths Svo3/client/core
-0x004E2844,0x004F18A8,SCE-RT certificates and crypto,library,rt_cert and rt_crypt version strings; GCC code style
+0x004E2844,0x004F12E0,SCE-RT certificates and crypto,library,rt_cert and rt_crypt version strings; GCC code style
+0x004F12E0,0x004F18A8,SCE-RT Medius clan requests,library,message numbers; all 12 functions match
 0x004F18A8,0x00509E78,C and C++ runtime,library,EDG runtime messages and printf code
 0x00509E78,0x005AB05C,inline and template functions,mixed,relocation order: placed after every object by the linker; owners in text_runs.csv

@@ -3260,10 +3260,195 @@ address,name,source,compiler,flags
 0x0043EC94,zcalloc,src/zlib/zutil.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
 0x0043ECB4,zcfree,src/zlib/zutil.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
 0x004468C8,p_004468C8,probes/holdout.cpp,snc-1.2.7503-argarea,-O2
+0x00457B20,rt_mutex_create,src/scert/rt_mutex.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00457BC4,rt_mutex_lock,src/scert/rt_mutex.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00457C74,rt_mutex_unlock,src/scert/rt_mutex.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00457E18,rt_mutex_platform_get_thread_id,src/scert/rt_mutex.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00458B2C,rt_time_get_msecs,src/scert/rt_time.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00458BD8,rt_time_elapsed_msecs,src/scert/rt_time.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00458C34,rt_time_elapsed_usecs,src/scert/rt_time.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00458D94,rt_time_timestamp_to_msecs,src/scert/rt_time.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00458DF0,rt_time_timestamp_to_usecs,src/scert/rt_time.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00458E34,rt_time_get_base_diff,src/scert/rt_time.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00458E94,rt_time_elapsed_timestamp,src/scert/rt_time.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DA48,MediusSessionEnd,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DAD8,MediusDnasSignaturePost,src/medius/reports.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DB3C,MediusAccountLogin,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DBBC,MediusAccountLogout,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DC34,MediusAccountRegistration,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DCB4,MediusAccountUpdateStats,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DD2C,func_0045DD2C,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DEA4,MediusJoinChannel,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DF20,MediusGetGames,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045DF98,MediusGetLobbyPlayers,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E010,MediusGetPlayerInfo,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E088,func_0045E088,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E100,func_0045E100,src/medius/reports.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E168,MediusRemoveFromBuddyList,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E1E0,func_0045E1E0,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E258,MediusAddToBuddyListFwdConfirmationResponse,src/medius/reports.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E2BC,MediusGetIgnoreList,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E334,MediusAddToIgnoreList,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E3AC,MediusRemoveFromIgnoreList,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E530,MediusSendPlayerReport,src/medius/reports.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E590,func_0045E590,src/medius/reports.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E5F0,MediusSendEndGameReport,src/medius/reports.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E658,func_0045E658,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E724,MediusAccountGetID,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E8A4,MediusGetTotalGames,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E91C,MediusGetTotalUsers,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045E994,MediusSetLocalizationParams,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045EA0C,MediusGetBuddyList_ExtraInfo,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045EA80,func_0045EA80,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045EAF4,func_0045EAF4,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045EB68,func_0045EB68,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045EBDC,func_0045EBDC,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0045EC50,func_0045EC50,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
 0x00460848,func_00460848,src/unsorted/Unknown_00.cc,snc,-O2
 0x00460864,func_00460864,src/unsorted/Unknown_00.cc,snc,-O2
+0x0046088C,rt_list_buf_get_next,src/scert/rt_list_buf.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004608C8,rt_list_buf_get_data_size,src/scert/rt_list_buf.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
 0x004608E8,func_004608E8,src/unsorted/Unknown_00.cc,snc,-O2
 0x004608F0,func_004608F0,src/unsorted/Unknown_00.cc,snc,-O2
+0x00463C88,MediusUniqueCallbackErrorMessageHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463CC4,MediusUniqueCallbackSessionBeginResponseHandler,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463D34,MediusUniqueCallbackSessionEndResponseHandler,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463D80,MediusUniqueCallbackDnasSignaturePostHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463D88,MediusUniqueCallbackAccountLoginResponseHandler,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463DEC,MediusUniqueCallbackAccountLogoutResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463E28,MediusUniqueCallbackAccountRegistrationResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463E64,MediusUniqueCallbackAccountUpdatePasswordResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463EA0,MediusUniqueCallbackAccountUpdateStatsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463EDC,MediusUniqueCallbackAnonymousLoginResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463F18,MediusUniqueCallbackCreateGameResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463F54,MediusUniqueCallbackCreateChannelResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463F90,MediusUniqueCallbackJoinGameResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00463FCC,MediusUniqueCallbackJoinChannelResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464008,MediusUniqueCallbackJoinChannelFwdResponseHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464010,MediusUniqueCallbackGameListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046404C,MediusUniqueCallbackChannelListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464088,MediusUniqueCallbackLobbyWorldPlayerListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004640C4,MediusUniqueCallbackGameWorldPlayerListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464100,MediusUniqueCallbackPlayerInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046413C,func_0046413C,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464178,MediusUniqueCallbackChannelInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004641B4,MediusUniqueCallbackFindWorldByNameResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004641F0,MediusUniqueCallbackFindPlayerResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046422C,func_0046422C,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464234,func_00464234,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464270,func_00464270,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464278,func_00464278,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004642B4,MediusUniqueCallbackGetBuddyListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004642F0,MediusUniqueCallbackAddToBuddyListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046432C,MediusUniqueCallbackRemoveFromBuddyListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464368,MediusUniqueCallbackAddToBuddyListConfirmationResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004643A4,MediusUniqueCallbackAddToBuddyListFwdConfirmationRequestHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004643E0,MediusUniqueCallbackAddToBuddyListFwdConfirmationResponseHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004643E8,MediusUniqueCallbackGetIgnoreListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464424,MediusUniqueCallbackAddToIgnoreListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464460,MediusUniqueCallbackRemoveFromIgnoreListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464554,MediusUniqueCallbackUpdateUserStateHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046455C,MediusUniqueCallbackGetAnnouncementsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464598,MediusUniqueCallbackSetGameListFilterResponseHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004645A0,func_004645A0,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004645DC,MediusUniqueCallbackClearGameListFilterResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464618,MediusUniqueCallbackGetGameListFilterResponseHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464620,func_00464620,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046465C,MediusUniqueCallbackCreateClanResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464698,MediusUniqueCallbackDisbandClanResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004646D4,MediusUniqueCallbackGetClanByIDResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464710,MediusUniqueCallbackGetClanByNameResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046474C,MediusUniqueCallbackTransferClanLeadershipResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464788,MediusUniqueCallbackAddPlayerToClanResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004647C4,MediusUniqueCallbackRemovePlayerFromClanResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464800,MediusUniqueCallbackInvitePlayerToClanResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046483C,MediusUniqueCallbackCheckMyClanInvitationsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464878,MediusUniqueCallbackGetClanInvitationsSentResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004648B4,MediusUniqueCallbackRespondToClanInvitationResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004648F0,MediusUniqueCallbackRevokeClanInvitationResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046492C,MediusUniqueCallbackRequestClanTeamChallengeResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464968,MediusUniqueCallbackGetMyClanMessagesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004649A4,MediusUniqueCallbackSendClanMessageResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004649E0,MediusUniqueCallbackModifyClanMessageResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464A1C,MediusUniqueCallbackDeleteClanMessageResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464A58,MediusUniqueCallbackRespondToClanTeamChallengeResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464A94,MediusUniqueCallbackRevokeClanTeamChallengeResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464AD0,MediusUniqueCallbackGetMyClansResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464B0C,MediusUniqueCallbackGetClanTeamChallengesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464B48,MediusUniqueCallbackConfirmClanTeamChallengeResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464B84,MediusUniqueCallbackGetAllClanMessagesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464BC0,MediusUniqueCallbackGetClanTeamChallengeHistoryResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464BFC,MediusUniqueCallbackUpdateClanStatsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464C38,MediusUniqueCallbackGetMyIPResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464C74,MediusUniqueCallbackVersionServerResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464CB0,MediusUniqueCallbackGetWorldSecurityLevelResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464CEC,MediusUniqueCallbackBanPlayerResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464D28,MediusUniqueCallbackAccountDeleteResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464D64,MediusUniqueCallbackAccountGetIDResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464DA0,MediusUniqueCallbackGetLocationsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464DDC,MediusUniqueCallbackPickLocationResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464E18,MediusUniqueCallbackGetClanMemberListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464E54,MediusUniqueCallbackLadderPositionFastResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464E90,func_00464E90,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464ECC,MediusUniqueCallbackTextFilterResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464F08,MediusUniqueCallbackReassignGameMediusWorldIDHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464F44,MediusUniqueCallbackGetTotalGamesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464F80,MediusUniqueCallbackGetTotalChannelsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464FBC,MediusUniqueCallbackGetLobbyPlayerNamesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00464FF8,MediusUniqueCallbackGetTotalUsersResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465034,MediusUniqueCallbackSetLocalizationParamsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465070,MediusUniqueCallbackSetMessageAsReadResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004650AC,MediusUniqueCallbackClanLadderListResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004650E8,MediusUniqueCallbackClanLadderPositionResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465124,MediusUniqueCallbackGetBuddyList_ExtraInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465160,MediusUniqueCallbackGetTotalRankingsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046519C,MediusUniqueCallbackGetLobbyPlayerNames_ExtraInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004651D8,MediusUniqueCallbackGetClanMemberList_ExtraInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465214,func_00465214,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465250,MediusUniqueCallbackChannelList_ExtraInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046528C,MediusUniqueCallbackLadderList_ExtraInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004652C8,MediusUniqueCallbackUpdateLadderStatsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465304,MediusUniqueCallbackUpdateLadderStatsWideResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465340,MediusUniqueCallbackGetLadderStatsWideResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046537C,MediusUniqueCallbackLadderPosition_ExtraInfoResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004653B8,MediusUniqueCallbackFileCreateResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004653F4,MediusUniqueCallbackFileUploadFromClientResponseHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004654D8,MediusUniqueCallbackFileCloseResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465514,MediusUniqueCallbackFileDownloadResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465550,MediusUniqueCallbackFileDownloadStreamResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046558C,MediusUniqueCallbackFileDeleteResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004655C8,MediusUniqueCallbackFileListFilesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465604,MediusUniqueCallbackFileUpdateAttributesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465640,MediusUniqueCallbackFileGetAttributesResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046567C,MediusUniqueCallbackFileUpdateMetaDataResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004656B8,MediusUniqueCallbackFileGetMetaDataResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004656F4,MediusUniqueCallbackFileSearchByMetaDataResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465730,MediusUniqueCallbackFileCancelOperationResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046576C,MediusUniqueCallbackUniverseNewsHandler,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004657C8,MediusUniqueCallbackUniverseStatusListHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004657D0,MediusUniqueCallbackUniverseStatusList_ExtraInfoHandler,src/medius/ignored.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465E00,MediusUtilGetServerVersionResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465E3C,MediusUtilAddLobbyWorldResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465E78,MediusUtilAddGameWorldResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465EB4,MediusUtilUpdateLobbyWorldResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465EF0,MediusUtilUpdateGameWorldResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465F2C,MediusUtilEventMsgHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00465F68,MediusUniqueCallbackGetBuddyInvitationsResponseHandler,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00466020,func_00466020,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00466074,func_00466074,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004660B0,func_004660B0,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004660EC,func_004660EC,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00466128,func_00466128,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00466164,func_00466164,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004661A0,func_004661A0,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004661DC,func_004661DC,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004662F4,func_004662F4,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00466330,func_00466330,src/medius/handlers.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00467514,func_00467514,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00467588,MediusFileUpload,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00467618,func_00467618,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x0046768C,func_0046768C,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x00467700,func_00467700,src/medius/requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
 0x00485224,func_00485224,src/unsorted/Unknown_00_O0.cc,snc,-O0
 0x00485250,func_00485250,src/unsorted/Unknown_00_O0.cc,snc,-O0
 0x0048551C,func_0048551C,src/SFOLobby/Lobby_DataCache_O0.cc,snc,-O0
@@ -3651,6 +3836,40 @@ address,name,source,compiler,flags
 0x004A9800,func_004A9800,src/unsorted/Network_00.cc,snc-1.2.7503-argarea,-O2
 0x004A9944,func_004A9944,src/unsorted/Network_00.cc,snc-1.2.7503-argarea,-O2
 0x004A9D48,func_004A9D48,src/unsorted/Network_00.cc,snc-1.2.7503-argarea,-O2
+0x004AC254,nciFreeEncodeSase3200,src/nelly/ncifree.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AC3DC,NellyPackSC3,src/nelly/packsc3.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AC898,nemVadBlockDec,src/nelly/nemvad.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004ACDEC,nciFreeDecodeSase3200,src/nelly/ncifree.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004ACFD4,nciDecodeSase3200,src/nelly/ncifree.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AD0B8,nciSetCallocFunction,src/nelly/nci.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AD0EC,nciSetFreeFunction,src/nelly/nci.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AD120,BitPackCBuffer,src/nelly/bitring.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004ADEA0,NellyFreeEstOnset,src/nelly/onset.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AE1A0,GetPitchTable,src/nelly/pitchtable.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AE1B8,NellyInitLDPDA,src/nelly/ldpda.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AE210,NellyFreeLDPDA,src/nelly/ldpda.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AEA7C,CompPredCoef,src/nelly/predict.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AEE38,RotScaleVQ2,src/nelly/rotscale.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AEE84,DeRotScaleVQ2,src/nelly/rotscale.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AEEF0,SelectOutCellCB,src/nelly/rotscale.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AEF28,SymWindowSignal,src/nelly/window.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AF25C,NellyFreePreProc,src/nelly/preproc.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AF94C,NellySquareLawPeaks,src/nelly/peaks.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AFAC4,PeakPick,src/nelly/peakpick.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004AFB38,BandExpand,src/nelly/bandexpand.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B0BF4,AddBackTrackCand,src/nelly/backtrack.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B0D1C,RefineLDPitch,src/nelly/refinepitch.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B18B0,NellyWarpSC36,src/nelly/warp.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B1930,NellyAdaptiveWindow,src/nelly/adaptwin.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B2984,NellyInitHFRegen,src/nelly/hfregen.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B29F4,NellyFreeHFRegen,src/nelly/hfregen.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B2C70,realFft,src/nelly/fft.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B2CCC,inverseRealFft,src/nelly/fft.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B32E8,NellyMagSq,src/nelly/vector.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B3324,ScaleVector,src/nelly/vector.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B3358,FindMaxValueFlt,src/nelly/vector.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B33A8,QuanPvSC3,src/nelly/quantpitch.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
+0x004B3530,NellyFreeVocalFry,src/nelly/vocalfry.c,psp-gcc-1.3.1,-O3 -G0 -ffunction-sections
 0x004B5CB4,func_004B5CB4,src/unsorted/Network_00.cc,snc,-O2
 0x004B5CC0,func_004B5CC0,src/unsorted/Network_00.cc,snc,-O2
 0x004B5CCC,func_004B5CCC,src/unsorted/Network_00.cc,snc,-O2
@@ -4032,6 +4251,34 @@ address,name,source,compiler,flags
 0x004E660C,func_004E660C,src/unsorted/Network_00.cc,snc,-O2
 0x004E6A80,func_004E6A80,src/unsorted/Network_00.cc,snc,-O2
 0x004E6A88,func_004E6A88,src/unsorted/Network_00.cc,snc,-O2
+0x004E7CE8,rt_circ_buf_create,src/scert/rt_circ_buf.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004E7D7C,rt_circ_buf_destroy,src/scert/rt_circ_buf.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004E7DD4,rt_circ_buf_clear,src/scert/rt_circ_buf.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004E8300,rt_circ_buf_get_avail,src/scert/rt_circ_buf.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004E8D24,SHAInit,src/scert/sha.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004EBD4C,KM_MD5,src/scert/km_hash.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004EBDA8,KM_Salted_MD5,src/scert/km_hash.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004EBE48,md5Init,src/scert/md5.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004EC008,md5Final,src/scert/md5.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004ED1F4,AppendKeyChain,src/scert/km_keys.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004ED2B8,KM_GenerateRSAKeyPair,src/scert/km_keys.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004ED36C,KM_SHA1,src/scert/km_hash.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004ED3D8,KM_Salted_SHA1,src/scert/km_hash.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004ED5A4,KM_SetLocalClientID,src/scert/km_keys.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004EDB70,KM_CompareSymmetricKey,src/scert/km_keys.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F0E24,RSADecrypt,src/scert/km_keys.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F12E0,MediusCreateClan,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F135C,MediusDisbandClan,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F13D4,MediusRemovePlayerFromClan,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F144C,MediusInvitePlayerToClan,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F14C8,MediusCheckMyClanInvitations,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F1540,MediusRespondToClanInvitation,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F15BC,MediusGetMyClanMessages,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F1634,MediusSendClanMessage,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F16B0,MediusModifyClanMessage,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F172C,MediusGetMyClans,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F17A4,MediusGetAllClanMessages,src/medius/clan_requests.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
+0x004F181C,MediusGetClanMemberList_ExtraInfo,src/medius/session.c,psp-gcc-1.3.1,-O2 -G0 -ffunction-sections -fno-strict-aliasing
 0x004F1940,func_004F1940,src/unsorted/Network_00.cc,snc-1.2.7503-argarea,-O2
 0x004F1AB4,func_004F1AB4,src/unsorted/Network_00_part2.cc,snc-1.2.7503-argarea,-O2
 0x004F1AD8,func_004F1AD8,src/unsorted/Network_00.cc,snc,-O2

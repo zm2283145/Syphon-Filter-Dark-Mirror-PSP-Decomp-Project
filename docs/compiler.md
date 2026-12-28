@@ -153,7 +153,7 @@ that has not been shown.
 DM code that copies registers with `addu` sits mainly at 0x0044A630-0x00484F98 (about 1,200 functions),
 0x004A9C64-0x004B5C74, 0x004E2844-0x004F18A8 and 0x00507A94-0x00509E5C, with smaller islands at
 0x0006BD0C, 0x002C84AC (module startup), 0x003F37A8 and 0x0043C364. psp-gcc 3.3.3 matches 0x0047FA18 (`-O2 -G0`),
-and 0x004AEEF0 and 0x004B3324 (`-O3 -G0`). The PSP SDK 1.3.1 and 1.7.1 builds give the same scores.
+and 0x004AEEF0 and 0x004B3324 (`-O3 -G0`). SCE-RT also needs `-fno-strict-aliasing`. The PSP SDK 1.3.1 and 1.7.1 builds give the same scores.
 
 The strongest proof is zlib. All twelve zlib functions in the game, 10,604 bytes at 0x0043C364-0x0043ECD0, compile from
 the public zlib 1.2.1 source at `-O3 -G0` to the retail bytes, with their strings and tables. `inflate` alone is 5,636

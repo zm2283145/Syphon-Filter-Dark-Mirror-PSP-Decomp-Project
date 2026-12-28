@@ -9,7 +9,7 @@ Last updated 2026-12-27.
 | Decryption | done; SHA-1 `46d2fcd7f4ab520dd4a0de0511d6ec3a5f7e5cd4` |
 | Rebuild from assembly | identical to retail, whole file |
 | Functions found | 21,678 in 5,937,748 bytes; 19,521 are confirmed by a call or pointer, the rest are inferred |
-| Functions in C, linked and identical | 6,059 (222,240 bytes): 3,597 with unmodified SNC, 2,171 with the **adjusted** SNC, 291 with psp-gcc |
+| Functions in C, linked and identical | 8,582 (437,972 bytes): 3,924 with unmodified SNC, 4,367 with the **adjusted** SNC, 291 with psp-gcc |
 | Near matches, not counted | 42, all `-O0` code (`config/frame_only.csv`) |
 | Compiler | SNC at `-O2`, an older build than the one we have. An adjusted copy, `snc-1.2.7503-argarea`, imitates it. psp-gcc 3.3.3 for the network and SDK libraries |
 
@@ -23,6 +23,8 @@ python3 tools/build.py --asm-only   # the same without SNC
 python3 tools/progress.py           # counts only C that compiles to the retail bytes
 python3 tools/make_argarea.py       # once: makes the adjusted SNC from your 1.2.7503.0 files
 python3 tools/frame_only.py         # checks the near matches; --credit moves those the adjusted SNC matches
+python3 tools/propose.py            # drafts C++ for unmatched functions, keeps what matches in local/propose
+python3 tools/propose.py --collect  # writes the kept drafts to src/ and lists them; then run build.py and progress.py
 python3 tools/probe.py              # compiler tests against 27 retail functions
 python3 tools/match_object.py F.c   # looks for the functions of a public library source in retail
 python3 tools/analyze.py            # regenerates config/functions.csv and text_runs.csv

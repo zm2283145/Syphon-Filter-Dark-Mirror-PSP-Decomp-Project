@@ -2,6 +2,14 @@
 
 /* Read and write numbers in a message, lowest byte first. */
 
+int rt_msg_set_byte(u8 *p, u8 value) {
+    if (p == 0) {
+        return RT_BAD_ARGUMENT;
+    }
+    *p = value;
+    return RT_OK;
+}
+
 int rt_msg_get_byte(u8 *p, u8 *out) {
     int error = RT_BAD_ARGUMENT;
 

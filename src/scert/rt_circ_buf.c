@@ -9,8 +9,6 @@ typedef struct {
     int unk14;
 } RtCircBuf;
 
-int rt_memory_allocate_init_zero(void **out, u32 size);
-
 int rt_circ_buf_create(RtCircBuf *buf, u32 size, int unk) {
     if (buf == 0) {
         return RT_BAD_ARGUMENT;

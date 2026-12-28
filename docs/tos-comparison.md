@@ -7,7 +7,7 @@ is compared in the Logan's Shadow repository.
 | Library | Omega Strain | Dark Mirror | Matched here |
 |---|---|---|---|
 | SCE-RT Medius client | 1.50.0014 | 2.11.0017 | 184 functions: message handlers and requests |
-| SCE-RT helpers (`rt_`), key and hash code | 1.50 | 2.11 | 29 |
+| SCE-RT helpers (`rt_`), key and hash code | 1.50 | 2.11 | 61 |
 | Nellymoser speech codec | not checked | SC3.01.06.03PSP | 34 |
 
 The two games use different processors and compilers (MIPS R5900 with Metrowerks or Sony's PS2 GCC, Allegrex with
@@ -34,8 +34,8 @@ psp-gcc 3.3.3), so nothing can be copied as machine code. Only the source logic 
 ## What was learned
 
 - The unidentified library at 0x004AC158 is the Nellymoser codec, compiled with `-O3`.
-- SCE-RT was compiled with `-O2 -fno-strict-aliasing`. Two Medius functions match only with that option, and no function
-  that matched before was lost.
+- SCE-RT was compiled with `-O2 -fno-strict-aliasing -mulsw`. Two Medius functions need the first option and `md5Update`
+  needs the second. No function that matched before was lost.
 - The authors of SCE-RT returned early after every failed check. psp-gcc compiles combined conditions differently, so
   this matters for matching.
 - Version 2.11 replaced the PS2 callback variables with two tables of 128 entries, one for functions and one for the
@@ -46,4 +46,7 @@ psp-gcc 3.3.3), so nothing can be copied as machine code. Only the source logic 
 ## Tried and close
 
 These have the right logic but not the right bytes yet: `BitUnpackCBuffer`, `lpcToCepstrum`, `NellyDurbin`,
-`NellyFftCenter512`, `rt_circ_buf_is_wrapped`.
+`NellyFftCenter512`, `rt_circ_buf_is_wrapped`, `seedMTUsingArray`.
+
+`RCEncrypt`, `RCDecrypt`, `md5Encode` and `ScrambleSeed` look like handwritten assembly in Dark Mirror (they use registers in
+an order that psp-gcc does not), so C is probably not their original form.

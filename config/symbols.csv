@@ -302,13 +302,13 @@ address,name,evidence
 0x004AC254,nciFreeEncodeSase3200,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004AC3DC,NellyPackSC3,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004AC898,nemVadBlockDec,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004ACCFC,nciDecodeVoicePropSase3200,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
+0x004ACCFC,nciDecodeVoicePropSase3200,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004ACDEC,nciFreeDecodeSase3200,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004ACFD4,nciDecodeSase3200,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004AD0B8,nciSetCallocFunction,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004AD0EC,nciSetFreeFunction,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004AD120,BitPackCBuffer,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004AD980,NellyFreeEncodeSC3,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
+0x004AD980,NellyFreeEncodeSC3,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004ADEA0,NellyFreeEstOnset,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004AE1A0,GetPitchTable,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004AE1B8,NellyInitLDPDA,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
@@ -324,47 +324,47 @@ address,name,evidence
 0x004AFB38,BandExpand,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B0BF4,AddBackTrackCand,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B0D1C,RefineLDPitch,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004B0E50,CalcCostFunc,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
+0x004B0E50,CalcCostFunc,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004B18B0,NellyWarpSC36,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B1930,NellyAdaptiveWindow,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004B1D20,NellyFreeDecodeSase3200,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
+0x004B1D20,NellyFreeDecodeSase3200,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004B2984,NellyInitHFRegen,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B29F4,NellyFreeHFRegen,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004B2C14,realFft512,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
+0x004B2C14,realFft512,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004B2C70,realFft,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B2CCC,inverseRealFft,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004B2D28,fftCore4CFG,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004B30A0,unpack2G,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004B31C0,pack2G,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
+0x004B2D28,fftCore4CFG,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004B30A0,unpack2G,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004B31C0,pack2G,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004B32E8,NellyMagSq,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B3324,ScaleVector,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B3358,FindMaxValueFlt,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B33A8,QuanPvSC3,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
 0x004B3530,NellyFreeVocalFry,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x004FDD90,calloc,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x005F0660,sc3_field_bits,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x005F12A0,sc3_pitch_table,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x005F5FF0,sc3_voicing_levels,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x00631988,nci_calloc,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x0063198C,nci_free,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x00631A18,sc3_lifter,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x0068DBC4,nci_open_count,"Nellymoser SC3; same function in Omega Strain (PS2), confirmed by matching code"
-0x00457178,GetKeyMaster,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x0045746C,rt_memory_allocate_init_zero,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004574D8,rt_memory_free,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004FDD90,calloc,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x005F0660,sc3_field_bits,"our name, from how matched library code uses it"
+0x005F12A0,sc3_pitch_table,"our name, from how matched library code uses it"
+0x005F5FF0,sc3_voicing_levels,"our name, from how matched library code uses it"
+0x00631988,nci_calloc,"our name, from how matched library code uses it"
+0x0063198C,nci_free,"our name, from how matched library code uses it"
+0x00631A18,sc3_lifter,"our name, from how matched library code uses it"
+0x0068DBC4,nci_open_count,"our name, from how matched library code uses it"
+0x00457178,GetKeyMaster,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x0045746C,rt_memory_allocate_init_zero,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004574D8,rt_memory_free,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x00457B20,rt_mutex_create,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x00457BC4,rt_mutex_lock,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x00457C74,rt_mutex_unlock,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00457D20,rt_mutex_platform_create,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00457DAC,rt_mutex_platform_lock,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00457DE4,rt_mutex_platform_unlock,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457D20,rt_mutex_platform_create,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00457DAC,rt_mutex_platform_lock,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00457DE4,rt_mutex_platform_unlock,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x00457E18,rt_mutex_platform_get_thread_id,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x00458B2C,rt_time_get_msecs,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00458BA0,rt_time_get_time_stamp,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00458BA0,rt_time_get_time_stamp,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x00458BD8,rt_time_elapsed_msecs,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x00458C34,rt_time_elapsed_usecs,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00458C90,rt_time_initialize,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00458CF0,rt_time_calc_diff,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00458C90,rt_time_initialize,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00458CF0,rt_time_calc_diff,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x00458D94,rt_time_timestamp_to_msecs,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x00458DF0,rt_time_timestamp_to_usecs,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x00458E34,rt_time_get_base_diff,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
@@ -376,35 +376,35 @@ address,name,evidence
 0x004E7DD4,rt_circ_buf_clear,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x004E8300,rt_circ_buf_get_avail,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x004E8D24,SHAInit,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004E8D80,SHAUpdate,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004E8F28,SHAFinal,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004E9068,endianTest,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004E8D80,SHAUpdate,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004E8F28,SHAFinal,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004E9068,endianTest,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004EBD4C,KM_MD5,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x004EBDA8,KM_Salted_MD5,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x004EBE48,md5Init,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004EBE84,md5Update,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004EBE84,md5Update,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004EC008,md5Final,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004EC0E0,md5Transform,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004ECEA0,md5Encode,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004ED0CC,IsNullRCKey,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004EC0E0,md5Transform,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004ECEA0,md5Encode,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004ED0CC,IsNullRCKey,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004ED1F4,AppendKeyChain,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x004ED2B8,KM_GenerateRSAKeyPair,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004ED2F4,RSAGenerateKeyPair,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004ED2F4,RSAGenerateKeyPair,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004ED36C,KM_SHA1,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x004ED3D8,KM_Salted_SHA1,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
 0x004ED5A4,KM_SetLocalClientID,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004EDAD8,KM_GetSymmetricKey,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004EDAD8,KM_GetSymmetricKey,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004EDB70,KM_CompareSymmetricKey,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004EE23C,InitializePRNG,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x004F0CC0,RSADecryptBlock,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004EE23C,InitializePRNG,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x004F0CC0,RSADecryptBlock,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x004F0E24,RSADecrypt,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00632480,sha_start,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x00632564,md5_padding,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x0068ACC8,rt_allocate_hook,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x0068ACD0,rt_free_hook,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x0068AD0C,rt_time_ready,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x0068AD1C,rt_time_base,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
-0x0045D694,medius_send_message,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
+0x00632480,sha_start,"our name, from how matched library code uses it"
+0x00632564,md5_padding,"our name, from how matched library code uses it"
+0x0068ACC8,rt_allocate_hook,"our name, from how matched library code uses it"
+0x0068ACD0,rt_free_hook,"our name, from how matched library code uses it"
+0x0068AD0C,rt_time_ready,"our name, from how matched library code uses it"
+0x0068AD1C,rt_time_base,"our name, from how matched library code uses it"
+0x0045D694,medius_send_message,called by matched library code where Omega Strain (PS2) calls the function of this name
 0x0045DA48,MediusSessionEnd,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
 0x0045DAD8,MediusDnasSignaturePost,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
 0x0045DB3C,MediusAccountLogin,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
@@ -555,11 +555,39 @@ address,name,evidence
 0x004F172C,MediusGetMyClans,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
 0x004F17A4,MediusGetAllClanMessages,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
 0x004F181C,MediusGetClanMemberList_ExtraInfo,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x0061A46C,medius_session_key,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x0068C438,medius_state,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x0068C43C,medius_connection,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x0068C444,medius_news_flags,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x006E24B8,medius_callbacks,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x006E26B8,medius_user_data,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x006E28D8,medius_upload_size,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
-0x006E28DC,medius_upload_data,"Medius message class and number; name from Omega Strain (PS2), which registers the same numbers"
+0x0061A46C,medius_session_key,"our name, from how matched library code uses it"
+0x0068C438,medius_state,"our name, from how matched library code uses it"
+0x0068C43C,medius_connection,"our name, from how matched library code uses it"
+0x0068C444,medius_news_flags,"our name, from how matched library code uses it"
+0x006E24B8,medius_callbacks,"our name, from how matched library code uses it"
+0x006E26B8,medius_user_data,"our name, from how matched library code uses it"
+0x006E28D8,medius_upload_size,"our name, from how matched library code uses it"
+0x006E28DC,medius_upload_data,"our name, from how matched library code uses it"
+0x00456AFC,rt_comm_metric_init,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00456B78,rt_comm_metric_add_data,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00456BE4,rt_comm_metric_update,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00456C64,rt_comm_metric_update_single,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457044,IsNullRSAKey,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x0045740C,rt_memory_allocate,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457530,rt_memory_register_callbacks,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457558,rt_msg_set_byte,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457574,rt_msg_get_byte,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457598,rt_msg_set_2byte,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004575BC,rt_msg_get_2byte,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004575F0,rt_msg_set_4byte,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457628,rt_msg_get_4byte,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457684,rt_msg_set_2byte_be,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004576A8,rt_msg_get_2byte_be,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004576DC,seedMT,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457B70,rt_mutex_destroy,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00457D7C,rt_mutex_platform_destroy,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00458B84,rt_time_start,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00458F1C,rt_time_platform_initialize,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00458F24,rt_time_platform_get_time_stamp,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00467480,rt_msg_set_4byte_be,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x004674B8,rt_msg_get_4byte_be,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x00484B00,CreateVSequence,"SCE-RT; same function in Omega Strain (PS2), confirmed by matching code"
+0x005FA608,sha_order_test,"our name, from how matched library code uses it"
+0x00619A90,mt_random,"our name, from how matched library code uses it"
+0x0068A84C,rt_metric,"our name, from how matched library code uses it"
+0x0068A884,rt_metric_start,"our name, from how matched library code uses it"

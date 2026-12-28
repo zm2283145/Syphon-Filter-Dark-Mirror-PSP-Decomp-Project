@@ -16,9 +16,34 @@ typedef struct {
 KeyMaster *GetKeyMaster(int id);
 void InitializePRNG(void);
 int RSAGenerateKeyPair(void *key, int unk);
-int IsNullRCKey(const unsigned char *key);
 int KM_GetSymmetricKey(int master, int id, unsigned char *key);
 void RSADecryptBlock(int a, int b, const unsigned char *in, unsigned char *out);
+
+int IsNullRSAKey(const int *key) {
+    unsigned int i;
+
+    if (key != 0) {
+        for (i = 0; i < 16; i++) {
+            if (key[i] != 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+int IsNullRCKey(const unsigned char *key) {
+    unsigned int i;
+
+    if (key != 0) {
+        for (i = 0; i < 64; i++) {
+            if (key[i] != 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 void AppendKeyChain(KeyMaster *master, KeyNode *node) {
     if (master == 0) {

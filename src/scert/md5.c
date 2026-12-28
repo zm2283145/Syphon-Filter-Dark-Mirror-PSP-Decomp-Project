@@ -2,6 +2,7 @@
 
 /* The MD5 algorithm of RFC 1321. */
 
+void *memcpy(void *to, const void *from, unsigned int size);
 void *memset(void *p, int value, unsigned int size);
 
 extern const unsigned char md5_padding[64];
@@ -12,6 +13,35 @@ void md5Init(Md5Context *context) {
     context->state[1] = 0xEFCDAB89;
     context->state[2] = 0x98BADCFE;
     context->state[3] = 0x10325476;
+}
+
+/* The data need not be aligned. */
+typedef struct {
+    unsigned char bytes[64];
+} Md5Block;
+
+void md5Update(Md5Context *context, const unsigned char *data, unsigned int size) {
+    unsigned int used = context->count[0] & 0x3F;
+    unsigned int left;
+
+    if ((context->count[0] += size) < size) {
+        context->count[1]++;
+    }
+    left = 64 - used;
+    if (size >= left) {
+        memcpy(&context->buffer[used], data, left);
+        used = 0;
+        md5Transform(context);
+        size -= left;
+        data += left;
+        while (size >= 64) {
+            *(Md5Block *)context->buffer = *(const Md5Block *)data;
+            size -= 64;
+            data += 64;
+            md5Transform(context);
+        }
+    }
+    memcpy(&context->buffer[used], data, size);
 }
 
 void md5Final(unsigned char *digest, Md5Context *context) {

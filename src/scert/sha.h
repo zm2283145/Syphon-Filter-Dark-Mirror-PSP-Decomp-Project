@@ -8,6 +8,7 @@ typedef struct {
     int count[2]; /* bits, low word first */
 } ShaContext;
 
+void endianTest(int *byte_order);
 void SHAInit(ShaContext *context);
 void SHAUpdate(ShaContext *context, const void *data, int size);
 void SHAFinal(ShaContext *context, void *digest, int size);

@@ -129,6 +129,23 @@ that has not been shown.
 
 - **It does not work at `-O0`.** Those functions also have the argument area in retail, but the adjusted copy leaves it
   out. All 42 stay in `config/frame_only.csv`, uncounted, with the reason.
+- **It does not explain a second difference.** Retail often stores a small constant on the stack before a call and
+  loads it back afterwards, for example the 0 that a pointer starts with:
+
+  ```
+  ori  a0,zero,0x0        # result = 0
+  sw   a0,0x10(sp)
+  jal  ...
+  beq  a0,a1,end
+  lw   v0,0x10(sp)        # the 0 again
+  ```
+
+  The unmodified and the adjusted compiler use a saved register, or build the constant again. A search finds the
+  pattern 474 times, in 251 of 12,827 Dark Mirror functions, and 45 times in 28,848 functions of Logan's Shadow. The
+  smallest case is 0x00415DAC. Six ways to write it and nine sets of flags never gave the retail code. The pattern also
+  appears around most uses of `new`, where 198 forms of a pointer class were tried on 0x00164C0C. The likely reason is that
+  the older compiler chose registers differently, which is not proven. No credited match has this pattern, because every match
+  is exact. Do not try to force it from the source. `probes/spill.cpp` tests a candidate build for it.
 - The larger functions were picked because their meaning was clear, so they are easier than average.
 - Skipping the frame reset could keep space for local variables that the older compiler removed. No tested function
   showed that.
@@ -139,6 +156,8 @@ that has not been shown.
 - `-O2` and `-O3` gave identical results on the 27 functions in `probes.cpp`, so the choice between them is open. Use `-O2`.
 - `-g` lowers the DM score from 7 to 2. With `-g` the compiler shares one return, and does not use
   branch-likely or mix register saves with other work. DM does all three. DM was not built with `-g`.
+- SCE-RT needs `-fno-strict-aliasing` and `-mulsw`: retail reads unaligned data with `lwl` and `lwr`, while zlib and Sony's
+  default avoid them.
 - `-Xretpts=1` loses the DM functions with several returns. `-Xsched`, `-Xmopt`, `-Xreg`, `-Xunroll` and
   `-Xconstp` should stay at their `-O2` defaults.
 - `-Xreg=2`, which Combat Ops needs for some functions, changes nothing in either DM probe set.
@@ -153,7 +172,7 @@ that has not been shown.
 DM code that copies registers with `addu` sits mainly at 0x0044A630-0x00484F98 (about 1,200 functions),
 0x004A9C64-0x004B5C74, 0x004E2844-0x004F18A8 and 0x00507A94-0x00509E5C, with smaller islands at
 0x0006BD0C, 0x002C84AC (module startup), 0x003F37A8 and 0x0043C364. psp-gcc 3.3.3 matches 0x0047FA18 (`-O2 -G0`),
-and 0x004AEEF0 and 0x004B3324 (`-O3 -G0`). SCE-RT also needs `-fno-strict-aliasing`. The PSP SDK 1.3.1 and 1.7.1 builds give the same scores.
+and 0x004AEEF0 and 0x004B3324 (`-O3 -G0`). SCE-RT also needs `-fno-strict-aliasing -mulsw`. The PSP SDK 1.3.1 and 1.7.1 builds give the same scores.
 
 The strongest proof is zlib. All twelve zlib functions in the game, 10,604 bytes at 0x0043C364-0x0043ECD0, compile from
 the public zlib 1.2.1 source at `-O3 -G0` to the retail bytes, with their strings and tables. `inflate` alone is 5,636

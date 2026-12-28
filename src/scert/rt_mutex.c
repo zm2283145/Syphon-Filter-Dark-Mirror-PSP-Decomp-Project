@@ -1,6 +1,10 @@
 #include "rt.h"
 
 int sceKernelGetThreadId(void);
+int sceKernelCreateSema(const char *name, u32 attributes, int count, int max, void *option);
+int sceKernelDeleteSema(int semaphore);
+int sceKernelWaitSema(int semaphore, int count, u32 *timeout);
+int sceKernelSignalSema(int semaphore, int count);
 
 /* A mutex that its owner can lock more than once. */
 int rt_mutex_create(RtMutex *mutex) {
@@ -21,6 +25,23 @@ int rt_mutex_create(RtMutex *mutex) {
         }
     }
     return error;
+}
+
+int rt_mutex_destroy(RtMutex *mutex) {
+    int error;
+
+    if (mutex == 0) {
+        return RT_BAD_ARGUMENT;
+    }
+    if (mutex->ready != 1) {
+        return RT_BAD_ARGUMENT;
+    }
+    error = rt_mutex_platform_destroy(mutex);
+    if (error != RT_OK) {
+        return error;
+    }
+    mutex->ready = 0;
+    return RT_OK;
 }
 
 int rt_mutex_lock(RtMutex *mutex, int *count) {
@@ -86,6 +107,51 @@ int rt_mutex_unlock(RtMutex *mutex, int *count) {
         if (error != RT_OK) {
             return error;
         }
+    }
+    return RT_OK;
+}
+
+int rt_mutex_platform_create(RtMutex *mutex) {
+    int semaphore;
+
+    if (mutex == 0) {
+        return RT_BAD_ARGUMENT;
+    }
+    mutex->unk10 = 0;
+    semaphore = sceKernelCreateSema("rt_mutex_platform_create_sema", 0, 1, 1, 0);
+    if (semaphore < 0) {
+        return RT_MUTEX_FAILED;
+    }
+    mutex->semaphore = semaphore;
+    return RT_OK;
+}
+
+int rt_mutex_platform_destroy(RtMutex *mutex) {
+    if (mutex == 0) {
+        return RT_BAD_ARGUMENT;
+    }
+    if (sceKernelDeleteSema(mutex->semaphore) != 0) {
+        return RT_MUTEX_FAILED;
+    }
+    return RT_OK;
+}
+
+int rt_mutex_platform_lock(RtMutex *mutex) {
+    if (mutex == 0) {
+        return RT_BAD_ARGUMENT;
+    }
+    if (sceKernelWaitSema(mutex->semaphore, 1, 0) != 0) {
+        return RT_MUTEX_FAILED;
+    }
+    return RT_OK;
+}
+
+int rt_mutex_platform_unlock(RtMutex *mutex) {
+    if (mutex == 0) {
+        return RT_BAD_ARGUMENT;
+    }
+    if (sceKernelSignalSema(mutex->semaphore, 1) != 0) {
+        return RT_MUTEX_FAILED;
     }
     return RT_OK;
 }

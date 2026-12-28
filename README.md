@@ -16,10 +16,10 @@ ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 
 ## Status
 
-The whole executable is split into assembly and rebuilds byte for byte. 6,025 of 21,678 functions (219,364 bytes of
+The whole executable is split into assembly and rebuilds byte for byte. 6,059 of 21,678 functions (222,240 bytes of
 5.9 MB of code) are compiled from C or C++ and linked into that build.
 
-**2,169 of these matches use an adjusted compiler, not an original one.** The SN Systems SNC build that made this
+**2,171 of these matches use an adjusted compiler, not an original one.** The SN Systems SNC build that made this
 game, from 2005-2006, has not been found. The closest one available, 1.2.7503.0, lays out the stack differently in
 functions that pass arguments. Our adjusted copy of it, `snc-1.2.7503-argarea`, imitates the older layout. If the real
 build turns up, every one of these matches must be checked again.
@@ -27,8 +27,8 @@ build turns up, every one of these matches must be checked again.
 | Compiler | Functions | Bytes |
 |---|---|---|
 | SNC 1.2.7503.0, unmodified | 3,597 | 62,920 |
-| `snc-1.2.7503-argarea`, **adjusted by this project** | 2,169 | 125,388 |
-| Sony psp-gcc 3.3.3 (zlib, network libraries, speech codec) | 259 | 31,056 |
+| `snc-1.2.7503-argarea`, **adjusted by this project** | 2,171 | 125,564 |
+| Sony psp-gcc 3.3.3 (zlib, network libraries, speech codec) | 291 | 33,756 |
 
 The `compiler` column in `config/matches.csv` names the compiler of every function. Public progress totals include all
 three. What was changed, why, and how it was tested is in [docs/compiler.md](docs/compiler.md).

@@ -9,7 +9,7 @@ Last updated 2026-12-27.
 | Decryption | done; SHA-1 `46d2fcd7f4ab520dd4a0de0511d6ec3a5f7e5cd4` |
 | Rebuild from assembly | identical to retail, whole file |
 | Functions found | 21,678 in 5,937,748 bytes; 19,521 are confirmed by a call or pointer, the rest are inferred |
-| Functions in C, linked and identical | 6,025 (219,364 bytes): 3,597 with unmodified SNC, 2,169 with the **adjusted** SNC, 259 with psp-gcc |
+| Functions in C, linked and identical | 6,059 (222,240 bytes): 3,597 with unmodified SNC, 2,171 with the **adjusted** SNC, 291 with psp-gcc |
 | Near matches, not counted | 42, all `-O0` code (`config/frame_only.csv`) |
 | Compiler | SNC at `-O2`, an older build than the one we have. An adjusted copy, `snc-1.2.7503-argarea`, imitates it. psp-gcc 3.3.3 for the network and SDK libraries |
 
@@ -76,7 +76,7 @@ with "Drafted by tools/straight.py" are rewritten on every run. Remove that line
 ## Next steps
 
 1. Extend `tools/straight.py` to functions with branches, about 10,000 of them.
-2. Match more library code with psp-gcc: SCE-RT at `-O2 -G0 -fno-strict-aliasing`, the Nellymoser codec at `-O3 -G0`.
+2. Match more library code with psp-gcc: SCE-RT at `-O2 -G0 -fno-strict-aliasing -mulsw`, the Nellymoser codec at `-O3 -G0`.
    See docs/tos-comparison.md.
 3. Match more of the C library (0x004F18A8-0x00509E78). `strstr`, `strlwr` and `stricmp` were tried and are close.
 4. Write game functions with SNC `-O2`, with `probes/larger.cpp` as a guide for larger ones.
@@ -85,6 +85,8 @@ with "Drafted by tools/straight.py" are rewritten on every run. Remove that line
 
 ## Known gaps
 
+- **Do not spend time on SNC functions that keep a constant on the stack across a call.** Our compilers cannot produce
+  that (docs/compiler.md, "Known limits"). At least 251 functions have it, including many that use `new`.
 - 2,157 function boundaries are inferred from control flow. Handwritten assembly near 0x004579C0 is one doubtful spot.
 - 1,557 low-half relocations were paired by a fallback rule. The bytes are right, but a symbol shown there may be wrong.
 - `config/regions.csv` is broad. The 989snd area is not properly identified.

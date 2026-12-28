@@ -1,4 +1,5 @@
-/* Six functions of 0x10C to 0x16C bytes that match only with the adjusted compiler.
+/* Eight functions that match only with the adjusted compiler: six of 0x10C to 0x16C bytes,
+   and two that pass arguments on the stack.
    Names and types are placeholders. */
 #include "common.h"
 #include "vcall.h"
@@ -177,5 +178,24 @@ void func_000B5598(void *a0, s16 *a1) {
         parts(&r);
         func_00485E3C(&r, 0);
     }
+}
+}
+
+// Two functions that pass arguments on the stack. Float arguments that are only passed on
+// leave no instruction, but they do count towards the argument area.
+VCLASS(V030, 0, 0x30, void f(int, int, int, int, int, int, int, float, float, float, float, float, float, float, float,
+                             int, int, int, int));
+
+extern "C" {
+void func_0024D624(void *a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, float f0, float f1, float f2, float f3,
+                float f4, float f5, float f6, float f7, int s0, int s1, int s2) {
+    ((V030 *)a0)->f(a1, a2, a3, a4, a5, a6, a7, f0, f1, f2, f3, f4, f5, f6, f7, s0, s1, s2, 1);
+}
+
+void func_00413B7C(int, int, int, int, int *, float *, float *, int, float, float, u8, u8, u8, u8);
+void func_00413C48(int a0, int a1, int a2, int a3, int a4, u8 a5, u8 a6, u8 a7, float f0, float f1, u8 s0) {
+    int color = a4;
+    float from = 0.0f, to = 1.0f;
+    func_00413B7C(a0, a1, a2, a3, &color, &from, &to, 1, f0, f1, a5, a6, a7, s0);
 }
 }

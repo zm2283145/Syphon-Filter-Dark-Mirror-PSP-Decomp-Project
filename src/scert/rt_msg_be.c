@@ -11,6 +11,21 @@ int rt_msg_set_2byte_be(u8 *p, u16 value) {
     return RT_OK;
 }
 
+int rt_msg_get_2byte_be(u8 *p, u16 *out) {
+    int error = RT_BAD_ARGUMENT;
+
+    if (p == 0) {
+        return error;
+    }
+    if (out == 0) {
+        return error;
+    }
+    *out = *p++ << 8;
+    *out |= *p;
+    error = RT_OK;
+    return error;
+}
+
 int rt_msg_set_4byte_be(u8 *p, u32 value) {
     if (p == 0) {
         return RT_BAD_ARGUMENT;

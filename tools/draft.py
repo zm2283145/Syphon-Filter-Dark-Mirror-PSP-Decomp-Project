@@ -13,9 +13,11 @@ Taken from the Combat Ops project (tools/draft.py). Changed for Dark Mirror: the
 area at the bottom of the frame, and the addresses of two globals.
 """
 import collections
+import csv
 import re
 import struct
 import sys
+from pathlib import Path
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,6 +38,14 @@ MEMORY = {0x39AF1C: 'allocate', 0x39B100: 'release'}
 MEMORY_INLINES = ('allocate', 'release', 'destroy')
 MEMORY_TYPES = {0x39AF1C: lambda: ['void *', ['void *', 's32', 'void *', 's32']],
                 0x39B100: lambda: ['void', ['void *', 'void *', 'void *', 's32']]}
+
+
+with open(Path(__file__).resolve().parent.parent / 'config/cold.csv') as rare:
+    RARE = {int(r['address'], 16): r['word'] for r in csv.DictReader(rare)}
+
+
+def function_name(addr):
+    return f'func_{RARE[addr]}_{addr:08X}' if addr in RARE else f'func_{addr:08X}'
 
 
 class Unsupported(Exception):
@@ -368,7 +378,6 @@ class File:
         self.now_defined = {}
         self.touched = {}           # shared structs that the current function uses
         self.used_functions = set()
-        self.used_inline = set()    # callees reached through an inline function of ours
 
     def struct(self, key, name):
         t = self.structs.setdefault(key, Struct(name))
@@ -459,27 +468,27 @@ class Draft:
         self.save_slots = {off for r, off in stored & loaded}
         self._spills()
         # The older SNC keeps 4 bytes for every argument word at the bottom, in steps of 16.
-        words, used, calls = 0, [], False
+        words, used, calls, more = 0, [], False, False
         for b in self.bl.values():
             for a in b.code + ([b.term, b.slot] if b.term else []):
                 w = self.word(a)
                 r = self.p.reloc.get(a)
                 if w >> 26 == 3 and r:
                     words, calls = max(words, sum(self.file.facts.arity(r[1]))), True
+                    more |= r[1] in self.file.facts.variadic
                 elif w >> 26 == 0 and w & 63 == 9:
                     words, calls = max(words, 1), True
                 elif (w >> 26 >= 32 or w >> 26 == 9 and w >> 16 & 31 != SP) and w >> 21 & 31 == SP:
                     used.append(w & 0xFFFF)
         low = min(used, default=0) & ~15
-        self.area = min(low, max(16, words * 4 + 15 & ~15)) if calls else 0
+        self.area = min(low, 32 if more else max(16, words * 4 + 15 & ~15)) if calls else 0
 
     def _spills(self):
         """Find words that only keep a value on the stack around a call.
 
-        The older SNC does this for calls that were copied in from an inline function, and uses
-        a saved register for the others. So the calls in between are marked as inlined.
+        SNC does this for calls of functions with certain names. See tools/cold.py.
         """
-        good, bad, self.inlined = set(), set(), set()
+        good, bad = set(), set()
         for b in self.bl.values():
             seq = [x for a in self._code_order(b.code) for x in
                    ((a[2], a[1]) if isinstance(a, tuple) else (a,))] + ([b.slot] if b.slot else [])
@@ -495,14 +504,11 @@ class Draft:
                         since[off] = []
                     elif w >> 26 == 35 and since.get(off):
                         good.add(off)
-                        self.inlined.update(since[off])
                     else:
                         bad.add(off)
                 elif w >> 26 == 9 and w >> 21 & 31 == SP and w >> 16 & 31 != SP:
                     bad.add(w & 0xFFFF)     # an object of the function starts here
-        self.spills = good - bad
-        if not self.spills or 'locals' in self.style:
-            self.spills, self.inlined = set(), set()
+        self.spills = set() if 'locals' in self.style else good - bad
 
     def _returns(self):
         """Decide whether v0 or f0 holds a result."""
@@ -1435,7 +1441,6 @@ class Draft:
             e = self._virtual(target, st)
         for x in e.args:
             self.use(x)
-        e.inlined = 'call' if a in self.inlined else None
         out.append(('call', e))
         e.holder = out
         self.now += 1
@@ -2409,15 +2414,12 @@ class Writer:
             f = e.holder.val
             self.file.callee(f)[:] = ['void', ['void *', 's32']]
             self.file.used_functions.add(f)
-            return f'destroyWith<func_{f:08X}>({", ".join(args[1:])})'
+            return f'destroyWith<{function_name(f)}>({", ".join(args[1:])})'
         if e.inlined in MEMORY_INLINES:
             t = self.pointees.get(id(e))
             return f'{f"({t.name} *)" if t else ""}{e.inlined}({", ".join(args[1:])})'
         self.file.used_functions.add(e.val)
-        text = f'func_{e.val:08X}({", ".join(args)})'
-        if e.inlined:
-            self.file.used_inline.add(e.val)
-            text = 'inlined_' + text
+        text = f'{function_name(e.val)}({", ".join(args)})'
         if known and spell(known[0]) != spell(c[0]) and \
                 spell(c[0]) + spell(known[0]) != 's32bool' and \
                 (spell(c[0]) + spell(known[0])).endswith('*') | spell(c[0]).endswith('*'):
@@ -2908,6 +2910,24 @@ extern "C" {{
 '''
 
 
+def table_first(text):
+    """A destructor stores its table before it reads anything."""
+    new = re.sub(r'(?m)^( *)([\w *]+ = self->\w+;)\n\1(self->\w+ = D_\w+;)$', r'\1\3\n\1\2', text)
+    if new == text:
+        raise Unsupported('no table to store first')
+    return new
+
+
+def by_pointer(text):
+    """Reach a global object through a pointer, as an inline member function does."""
+    for name, n in collections.Counter(re.findall(r'\b(D_[0-9A-F]{8})\.', text)).most_common():
+        head, body = text.split('{\n', 1)
+        body = re.sub(rf'&{name}\b(?![.\[])', 'object', re.sub(rf'\b{name}\.', 'object->', body))
+        if n > 1 and not re.search(rf'\b{name}\b', body):
+            return f'{head}{{\n    G{name[2:].lstrip("0")} *object = &{name};\n{body}'
+    raise Unsupported('no global object')
+
+
 def write_file(program, facts, items, title, rtti=None):
     """Return (text, {address: reason}) for [(address, style)]."""
     bad = {}
@@ -2935,8 +2955,12 @@ def write_file(program, facts, items, title, rtti=None):
             try:
                 w = Writer(Draft(file, addr, style).run())
                 text = w.render()
+                if 'vtable' in w.d.style:
+                    text = table_first(text)
+                if 'object' in w.d.style:
+                    text = by_pointer(text)
                 if w.d.zero_first:
-                    text = re.sub(r'(?m)^( *)(.* = (?:\(\w+ \*\))?(?:allocate|inlined_func_\w+)\(.*\);)\n\1([\w *]+ = 0;)$',
+                    text = re.sub(r'(?m)^( *)(.* = (?:\(\w+ \*\))?(?:allocate|func_fail_\w+)\(.*\);)\n\1([\w *]+ = 0;)$',
                                   r'\1\3\n\1\2', text)
                 structs = [w.d.local] if w.d.local else []
                 structs += [t for t in w.param_type.values() if isinstance(t, Struct)]
@@ -3012,8 +3036,8 @@ def write_file(program, facts, items, title, rtti=None):
                 'struct': lambda: f'extern {g[1].name} {n};',
                 'table': lambda: f'extern {g[1].name if isinstance(g[1], Struct) else g[1]} {n}[];'}
         decls.append(kind[g[0]]())
-    for addr in sorted(file.used_functions):
-        if addr in defined:
+    for addr in sorted(file.used_functions - MEMORY.keys()):    # memory.h declares those
+        if addr in defined and addr not in RARE:
             t = forward[addr]
             for w_ in re_names(t):
                 if w_ not in seen_names:
@@ -3023,17 +3047,9 @@ def write_file(program, facts, items, title, rtti=None):
         elif addr in file.callees:
             c = file.callees[addr]
             args = [spell(t) for t in c[1]] + (['...'] if addr in facts.variadic else [])
-            decls.append(f'{spell(c[0], "func_%08X" % addr)}({", ".join(args) or "void"});')
+            decls.append(f'{spell(c[0], function_name(addr))}({", ".join(args) or "void"});')
         else:
-            decls.append(f'void func_{addr:08X}(void);')
-    wrappers = []
-    for addr in sorted(file.used_inline):
-        c = file.callees[addr]
-        result = spell(c[0]) if f'= inlined_func_{addr:08X}' in used_names or c[0] != 'void' else 'void'
-        names = [f'a{i}' for i in range(len(c[1]))]
-        wrappers.append(f'inline {spell(result, f"inlined_func_{addr:08X}")}'
-                        f'({", ".join(spell(t, n) for t, n in zip(c[1], names))}) '
-                        f'{{ {"return " if result != "void" else ""}func_{addr:08X}({", ".join(names)}); }}')
+            decls.append(f'void {function_name(addr)}(void);')
     body = []
     for addr, text, w, structs in done:
         chunk = []
@@ -3054,10 +3070,7 @@ def write_file(program, facts, items, title, rtti=None):
         text += '\n' + '\n'.join(top) + '\n'
     if decls:
         text += '\n' + '\n'.join(decls) + '\n'
-    if wrappers:
-        text += '\n}\n\n/* The code shows that these calls sit in inline functions. */\n' + '\n'.join(wrappers) + \
-            '\n\nextern "C" {\n'
-    if re.search(r'\b(allocate|release|destroy|destroyWith<\w+>)\(', used_names):
+    if re.search(r'\b((allocate|release|destroy|destroyWith<\w+>)\(|func_alloc_)', used_names):
         text = text.replace('#include "common.h"\n', '#include "common.h"\n#include "memory.h"\n')
         text = re.sub(r'\nextern [^\n]*D_00616530;', '', text)
     text += '\n' + '\n\n'.join(body) + '\n\n}\n'

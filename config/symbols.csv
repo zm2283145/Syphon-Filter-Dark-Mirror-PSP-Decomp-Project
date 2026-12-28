@@ -591,3 +591,25 @@ address,name,evidence
 0x00619A90,mt_random,"our name, from how matched library code uses it"
 0x0068A84C,rt_metric,"our name, from how matched library code uses it"
 0x0068A884,rt_metric_start,"our name, from how matched library code uses it"
+0x00442C44,snd_LockMasterTick,989snd name from the Logan's Shadow project; same code or same place in matched code
+0x00442DA0,snd_UnlockMasterTick,989snd name from the Logan's Shadow project; same code or same place in matched code
+0x0044C0CC,NetGetClientVersion,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x004697E4,rt_msg_client_is_valid_connection,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00469890,rt_msg_client_is_valid_connection_id,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x00469958,rt_msg_client_is_valid_channel,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x0046B9A4,rt_msg_client_set_scratch_buf_min_size,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x0047528C,rt_p2p_get_my_address,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x004764D8,rt_p2p_get_max_peers,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x0047BCC8,rt_udp_get_resolved_address,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x0047BD44,rt_udp_get_local_address,called by matched library code where Omega Strain (PS2) calls the function of this name
+0x00483F58,DestroyCodec,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x005EC614,net_build_time,"our name, from how matched library code uses it"
+0x0068CCE0,rt_msg_client_count,"our name, from how matched library code uses it"
+0x0068CCE4,rt_msg_clients,"our name, from how matched library code uses it"
+0x0068CCE8,rt_msg_scratch,"our name, from how matched library code uses it"
+0x0068CCEC,rt_msg_scratch_size,"our name, from how matched library code uses it"
+0x0045D15C,MGCLSetProcessingState,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x0045D174,MGCLSetClientAddrList,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x0045D1F8,MGCLResolveAddrCallback,"SCE-RT name from Omega Strain (PS2): same checks, constants and calls"
+0x0068C450,mgcl_state,"our name, from how matched library code uses it"
+0x0068C48C,mgcl_addresses,"our name, from how matched library code uses it"

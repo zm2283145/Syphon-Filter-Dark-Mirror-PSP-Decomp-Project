@@ -129,27 +129,67 @@ that has not been shown.
 
 - **It does not work at `-O0`.** Those functions also have the argument area in retail, but the adjusted copy leaves it
   out. All 42 stay in `config/frame_only.csv`, uncounted, with the reason.
-- **It does not explain a second difference.** Retail often stores a small constant on the stack before a call and
-  loads it back afterwards, for example the 0 that a pointer starts with:
-
-  ```
-  ori  a0,zero,0x0        # result = 0
-  sw   a0,0x10(sp)
-  jal  ...
-  beq  a0,a1,end
-  lw   v0,0x10(sp)        # the 0 again
-  ```
-
-  The unmodified and the adjusted compiler use a saved register, or build the constant again. A search finds the
-  pattern 474 times, in 251 of 12,827 Dark Mirror functions, and 45 times in 28,848 functions of Logan's Shadow. The
-  smallest case is 0x00415DAC. Six ways to write it and nine sets of flags never gave the retail code. The pattern also
-  appears around most uses of `new`, where 198 forms of a pointer class were tried on 0x00164C0C. The likely reason is that
-  the older compiler chose registers differently, which is not proven. No credited match has this pattern, because every match
-  is exact. Do not try to force it from the source. `probes/spill.cpp` tests a candidate build for it.
 - The larger functions were picked because their meaning was clear, so they are easier than average.
 - Skipping the frame reset could keep space for local variables that the older compiler removed. No tested function
   showed that.
 - The real build may differ in ways that these tests did not reach.
+
+## Function names change the code
+
+SNC guesses from the **name** of a called function how often the call happens. If the name contains `stop`, `exit`,
+`abort`, `fatal`, `blow`, `fail`, `alloc` or `init.`, or `err` in certain places (`Err`, `_err`, `error`), in upper or
+lower case, the call counts as rare. Names of 200 characters or more are not checked. In a block with a rare call, values that
+must survive it are stored on the stack before the call and loaded again after it. Around other calls they stay in saved
+registers.
+
+```
+ori  a0,zero,0x0        # result = 0
+sw   a0,0x10(sp)
+jal  ...                # the name of this function has one of the words
+beq  a0,a1,end
+lw   v0,0x10(sp)        # the 0 again
+```
+
+This was first taken for a second difference in the older compiler. It is not one. The unmodified 1.2.7503.0 does the same,
+as soon as the called function has such a name. The list and the test are in `pspcor.exe`, next to the code that reads profile
+data (`prof.c`), and the smallest test is:
+
+| Name of the called function in the same source | Values across the call |
+|---|---|
+| `func_0044D458` | saved registers |
+| `stop` | stack, and the code equals retail |
+
+So a wrong or missing name can stop a correct source from matching, in all three games:
+
+- `tools/cold.py` finds the functions with such names from retail code alone and writes `config/cold.csv`: 104 functions.
+  The clearest are the two memory functions. 0x0039AF1C has the pattern in 260 functions, 0x0039B100 in 25. Among the 138 functions
+  that call nothing else, 95 keep values on the stack and none uses a saved register across blocks.
+- We do not know the original names, only that they contain one of the words. Sources call these functions
+  `func_alloc_XXXXXXXX` and `func_fail_XXXXXXXX`. The added word is ours and has no other meaning.
+- Every new and delete in the game also raises a counter, calls the memory function and lowers the counter again. One unused
+  stack word shows that a small object does this. `src/memory.h` describes it.
+- Logan's Shadow 0x004577CC was a known case that no setting matched. It matches with the unmodified compiler when the
+  function it calls (0x0044D458) has `stop` in its name.
+
+How it was found: all 436 single settings and all hidden back-end switches were tried first and changed nothing. The register
+allocator's own trace (`-Wb,-tt14,1,2,4,8,16`) then showed that some blocks were treated as if they had no call. A study
+copy of the compiler that ignored calls copied in from inline functions reproduced many cases, which looked like an answer. It was
+wrong: Logan's Shadow has 112 matched functions that such a change would break. That study copy was never used for a
+counted match and has been deleted.
+
+To check this without choosing convenient functions, 320 unmatched functions were drawn at random on 2026-12-27, before any change was
+tried: 160 with the pattern and 160 without. 60 of each were held out, so nothing was developed on them. They come from
+the unmatched SNC functions of 0x40 to 0x300 bytes that make a call and that `draft.py` can draft (seed 20261227), and are
+listed in `probes/study2_sets.csv`. `draft.py` wrote the source each time. The compiler is the approved adjusted SNC:
+
+| Exact matches | Neutral names | Names with a listed word |
+|---|---|---|
+| Development, with the pattern (100) | 0 | 20 |
+| Development, without it (100) | 29 | 29 |
+| Held out, with the pattern (60) | 0 | 10 |
+| Held out, without it (60) | 20 | 20 |
+
+The rest fail for other reasons, mostly because a drafted source has the wrong shape. No function got worse.
 
 ## Flags
 

@@ -63,7 +63,8 @@ def compile_file(src, obj, flags, exe=SNC, timeout=60):
         obj.unlink()
     extra = dict(creationflags=0x08000000) if sys.platform == "win32" else {}
     try:
-        r = subprocess.run([str(exe), *flags, "-c", win(src), "-o", win(obj)], env=env,
+        # SNC writes a .ti file for templates into the current folder.
+        r = subprocess.run([str(exe), *flags, "-c", win(src), "-o", win(obj)], env=env, cwd=str(tmp),
                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=timeout, **extra)
         out = r.stdout.decode("latin1")

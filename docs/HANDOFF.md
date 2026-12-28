@@ -9,7 +9,7 @@ Last updated 2026-12-27.
 | Decryption | done; SHA-1 `46d2fcd7f4ab520dd4a0de0511d6ec3a5f7e5cd4` |
 | Rebuild from assembly | identical to retail, whole file |
 | Functions found | 21,678 in 5,937,748 bytes; 19,521 are confirmed by a call or pointer, the rest are inferred |
-| Functions in C, linked and identical | 8,582 (437,972 bytes): 3,924 with unmodified SNC, 4,367 with the **adjusted** SNC, 291 with psp-gcc |
+| Functions in C, linked and identical | 9,496 (549,524 bytes): 4,008 with unmodified SNC, 5,187 with the **adjusted** SNC, 301 with psp-gcc |
 | Near matches, not counted | 42, all `-O0` code (`config/frame_only.csv`) |
 | Compiler | SNC at `-O2`, an older build than the one we have. An adjusted copy, `snc-1.2.7503-argarea`, imitates it. psp-gcc 3.3.3 for the network and SDK libraries |
 

@@ -16,10 +16,10 @@ ISO MD5: `BEB42C1F4DB1CAD48260A517723F78FC`
 
 ## Status
 
-The whole executable is split into assembly and rebuilds byte for byte. 8,582 of 21,678 functions (437,972 bytes of
+The whole executable is split into assembly and rebuilds byte for byte. 9,496 of 21,678 functions (549,524 bytes of
 5.9 MB of code) are compiled from C or C++ and linked into that build.
 
-**4,367 of these matches use an adjusted compiler, not an original one.** The SN Systems SNC build that made this
+**5,187 of these matches use an adjusted compiler, not an original one.** The SN Systems SNC build that made this
 game, from 2005-2006, has not been found. The closest one available, 1.2.7503.0, lays out the stack differently in
 functions that pass arguments. Our adjusted copy of it, `snc-1.2.7503-argarea`, imitates the older layout. If the real
 build turns up, every one of these matches must be checked again.

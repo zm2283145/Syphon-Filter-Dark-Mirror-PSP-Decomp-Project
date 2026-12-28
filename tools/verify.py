@@ -71,7 +71,7 @@ def symbol_address(name, names):
     if name in names:
         return names[name]
     head, _, tail = name.rpartition("_")
-    if head in ("func", "D", "L") and len(tail) == 8:
+    if head in ("func", "D", "L", "func_alloc", "func_fail") and len(tail) == 8:    # tools/cold.py explains the last two
         return int(tail, 16)
     return None
 

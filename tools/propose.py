@@ -1,6 +1,7 @@
 """Draft, compile and keep: match functions with branches without writing them by hand.
 
   python3 tools/propose.py [--max 400] [--only 000000-080000] [--styles 9]     (run inside WSL)
+  python3 tools/propose.py --again 2 --max 800 --styles 17     (what is left, after draft.py improved)
   python3 tools/propose.py --collect
 
 draft.py writes C++ for each function that has no match yet, one source file for each
@@ -35,7 +36,7 @@ from verify import known_names, verify_object  # noqa: E402
 MARK = "Drafted by tools/draft.py"
 STYLES = [(), ("result",), ("bits",), ("copy",), ("short",), ("keep",), ("arms",), ("pointer",), ("fold",),
           ("flip",), ("bits", "result"), ("copy", "result"), ("keep", "short"), ("do",), ("keep", "pointer"),
-          ("comma", "pointer"), ("keep", "fold")]
+          ("comma", "pointer"), ("keep", "fold"), ("vtable",), ("object",)]
 # Another style cannot help these.
 HOPELESS = re.compile(r"draft: Unsupported: (opcode|control flow|register|function|loop|float|argument on|fbits)")
 PART = 100      # functions in one file
@@ -57,6 +58,12 @@ def owner_of_line(text, line):
         if m:
             return int(m[1], 16)
     return None
+
+
+def body_of(text, addr):
+    """The text of one function of a drafted file."""
+    m = re.search(rf"^\S.*\bfunc_{addr:08X}\([^;]*\) \{{\n.*?^\}}", text, re.M | re.S)
+    return m[0] if m else ""
 
 
 class Work:
@@ -96,6 +103,10 @@ class Work:
             if res is None:
                 lines = [int(x) for x in re.findall(r"\((\d+),\d+\): (?:error|fatal)", out)]
                 hit = {owner_of_line(text, n) for n in lines} & set(items)
+                if not hit:                     # a declaration: drop the functions that use its names
+                    wrong = set(re.findall(r"\b(?:func|D|[GPTR])_?\w*[0-9A-F]{6}\w*", " ".join(
+                        text.split("\n")[n - 1] for n in lines[:1])))
+                    hit = {a for a in items if wrong & set(re.findall(r"\w+", body_of(text, a)))}
                 m = re.search(r"\): ((?:error|fatal)[^\r\n]*)", out)
                 for a in hit or sorted(items)[len(items) // 2:]:
                     failed[a] = "compiler: " + (m[1] if m else out.strip()[:300])
@@ -122,10 +133,15 @@ class Work:
         return text, ok, {a: r for a, r in reason.items() if a not in ok}
 
 
-def groups(target, largest):
-    """{source path: (title, [address])} of the functions that still need a match."""
+def groups(target, largest, again=0):
+    """{source path: (title, [address])} of the functions that still need a match.
+
+    With again, leave out what an earlier run kept and use new file names.
+    """
     table, libs = units(), library_ranges() + list(EXCLUDED)
     done = {a for a, r in load_matches().items() if not drafted(r["source"])}
+    for f in (ROOT / "local/propose").glob("*.json") if again else ():
+        done |= {a for _, addrs in json.loads(f.read_text()).values() for a in addrs}
     with open(ROOT / "config/functions.csv") as f:
         kinds = {int(r["address"], 16): r["toolchain"] for r in csv.DictReader(f)}
     out, i = collections.defaultdict(list), 0
@@ -143,7 +159,7 @@ def groups(target, largest):
     for (stem, note), addrs in out.items():
         for k in range(0, len(addrs), PART):
             part = addrs[k:k + PART]
-            files[f"src/{stem}_{part[0]:06X}.cc"] = (f"{MARK}. {note}\n   Names and types are placeholders.", part)
+            files[f"src/{stem}_{part[0]:06X}{f'_{again}' if again else ''}.cc"] = (f"{MARK}. {note}\n   Names and types are placeholders.", part)
     return files
 
 
@@ -186,20 +202,23 @@ def main():
     ap.add_argument("--max", type=int, default=400, help="largest function in bytes")
     ap.add_argument("--only", default="0-1000000", help="address range, such as 000000-080000")
     ap.add_argument("--styles", type=int, default=9)
+    ap.add_argument("--names", help="styles by name instead, such as ,vtable,object,vtable+result")
+    ap.add_argument("--again", type=int, default=0, help="number of a later run over functions that are left")
     ap.add_argument("--collect", action="store_true")
     args = ap.parse_args()
     if args.collect:
         return collect()
     folder = ROOT / "local/propose"
     folder.mkdir(exist_ok=True)
-    kept_file, start = folder / f"{args.only}.json", time.time()
+    kept_file, start = folder / f"{args.only}{f'.{args.again}' if args.again else ''}.json", time.time()
     kept = json.loads(kept_file.read_text()) if kept_file.exists() else {}
     w, total, why, left = Work(), [0, 0], collections.Counter(), {}
     lo, hi = (int(x, 16) for x in args.only.split("-"))
-    for source, (title, addrs) in groups(w.target, args.max).items():
+    styles = [tuple(x.split("+")) if x else () for x in args.names.split(",")] if args.names else STYLES[:args.styles]
+    for source, (title, addrs) in groups(w.target, args.max, args.again).items():
         if not lo <= addrs[0] < hi or source in kept:
             continue
-        text, ok, reason = w.solve(title, addrs, STYLES[:args.styles], args.only)
+        text, ok, reason = w.solve(title, addrs, styles, f"{args.only}_{args.again}")
         kept[source] = [text, sorted(ok)]
         total[0] += len(ok)
         total[1] += sum(w.target.sizes[a] for a in ok)
@@ -209,7 +228,7 @@ def main():
         part = kept_file.with_suffix(".part")
         part.write_text(json.dumps(kept))
         part.replace(kept_file)
-        (folder / f"{args.only}.left").write_text(json.dumps(left))
+        kept_file.with_suffix(".left").write_text(json.dumps(left))
         print(f"{source}: {len(ok)} of {len(addrs)}  (so far {total[0]} functions, {total[1]} bytes, "
               f"{time.time() - start:.0f} s)", flush=True)
     for x, n in why.most_common(40):
